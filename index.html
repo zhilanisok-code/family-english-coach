@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-title" content="家庭英语陪练" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="description" content="每天 5 分钟，把家庭真实场景变成孩子愿意开口的英语互动。" />
-    <title>家庭英语陪练 V1.2</title>
+    <title>家庭英语陪练 V1.3</title>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
     <link rel="icon" href="./assets/icon-192.png" />
@@ -29,8 +29,10 @@
         </header>
 
         <div class="mode-switch" id="modeSwitch" role="group" aria-label="练习模式">
-          <button type="button" data-mode="family" aria-pressed="true">陪孩子练</button>
-          <button type="button" data-mode="adult" aria-pressed="false">我自己练口语</button>
+          <button type="button" data-mode="family" aria-pressed="true">家里自然说</button>
+          <button type="button" data-mode="adult" aria-pressed="false">我的表达练习</button>
+          <button type="button" data-mode="older" aria-pressed="false">大女儿进阶英语</button>
+          <button type="button" data-mode="younger" aria-pressed="false">听听说说</button>
         </div>
 
         <div class="voice-bar" aria-label="声音设置">
@@ -83,7 +85,7 @@
               <div class="level-toggle" id="olderLevelControls" role="group" aria-label="9岁难度">
                 <button type="button" data-older-level="simple" aria-pressed="false">简单</button>
                 <button type="button" data-older-level="standard" aria-pressed="true">标准</button>
-                <button type="button" data-older-level="pet" aria-pressed="false">PET</button>
+                <button type="button" data-older-level="advanced" aria-pressed="false">进阶</button>
               </div>
             </div>
             <div>
@@ -132,6 +134,32 @@
               <path d="M20 6 9 17l-5-5"></path>
             </svg>
             完成今日口语打卡
+          </button>
+        </section>
+
+        <section class="growth-panel growth-mode-view" id="growthPanel" aria-labelledby="growthTitle" hidden>
+          <div class="adult-head">
+            <div>
+              <p class="section-kicker" id="growthKicker">进阶英语</p>
+              <h2 id="growthTitle">大女儿进阶英语</h2>
+              <p id="growthGoal"></p>
+            </div>
+            <button class="icon-button accent" id="playGrowthFocusBtn" type="button" aria-label="播放今日重点句">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5v14l11-7z"></path>
+              </svg>
+            </button>
+          </div>
+
+          <nav class="growth-tabs" id="growthTabs" aria-label="进阶英语模块"></nav>
+
+          <div class="growth-card" id="growthCard"></div>
+
+          <button class="primary-action" id="growthCheckBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5"></path>
+            </svg>
+            完成今日练习
           </button>
         </section>
       </section>

@@ -59,7 +59,8 @@ button {
 .favorites-panel,
 .review-panel,
 .generator-panel,
-.adult-practice-panel {
+.adult-practice-panel,
+.growth-panel {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -128,7 +129,7 @@ button {
 .mode-switch {
   margin-top: 16px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
   border: 1px solid var(--border);
@@ -610,7 +611,8 @@ button {
   line-height: 1.45;
 }
 
-.adult-practice-panel {
+.adult-practice-panel,
+.growth-panel {
   margin-top: 16px;
   padding: 18px;
 }
@@ -635,14 +637,16 @@ button {
   line-height: 1.55;
 }
 
-.adult-tabs {
+.adult-tabs,
+.growth-tabs {
   margin-top: 16px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
 
-.adult-tab {
+.adult-tab,
+.growth-tab {
   min-height: 58px;
   padding: 10px;
   border: 1px solid var(--border);
@@ -652,20 +656,24 @@ button {
   text-align: left;
 }
 
-.adult-tab[aria-selected="true"] {
+.adult-tab[aria-selected="true"],
+.growth-tab[aria-selected="true"] {
   border-color: var(--green);
   background: var(--green-soft);
 }
 
 .adult-tab strong,
-.adult-prompt-card span {
+.growth-tab strong,
+.adult-prompt-card span,
+.growth-card-label {
   display: block;
   font-size: 14px;
   line-height: 1.2;
   font-weight: 760;
 }
 
-.adult-tab span {
+.adult-tab span,
+.growth-tab span {
   display: block;
   margin-top: 5px;
   color: var(--muted);
@@ -746,6 +754,58 @@ button {
 .adult-actions {
   display: inline-flex;
   gap: 6px;
+}
+
+.growth-card {
+  margin-top: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.growth-section {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fbfdfc;
+}
+
+.growth-section.primary {
+  border-color: #cfe2d8;
+  background: #f4faf6;
+}
+
+.growth-section p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.growth-section .english {
+  margin-top: 6px;
+}
+
+.growth-chip-row {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.growth-chip {
+  padding: 6px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--green-dark);
+  font-size: 12px;
+  font-weight: 720;
+}
+
+.growth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 [hidden] {
@@ -993,7 +1053,8 @@ button:focus-visible {
   .favorites-panel,
   .review-panel,
   .generator-panel,
-  .adult-practice-panel {
+  .adult-practice-panel,
+  .growth-panel {
     box-shadow: none;
   }
 }
@@ -1016,7 +1077,7 @@ button:focus-visible {
   }
 
   .mode-switch {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .generator-form {
@@ -1039,7 +1100,8 @@ button:focus-visible {
     font-size: 26px;
   }
 
-  .adult-tabs {
+  .adult-tabs,
+  .growth-tabs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 

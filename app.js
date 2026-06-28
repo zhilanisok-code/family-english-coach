@@ -324,6 +324,117 @@ const adultPracticeScenes = [
   }
 ];
 
+const growthProfiles = {
+  older: {
+    title: "大女儿进阶英语",
+    kicker: "进阶英语",
+    goal: "用更像大孩子的表达练听、说、读、写，慢慢铺好进阶能力。",
+    checkLabel: "完成今日进阶练习",
+    doneLabel: "今日进阶已完成",
+    favoriteGroup: "大女儿进阶",
+    modules: [
+      {
+        id: "daily_questions",
+        label: "日常问答",
+        short: "自然回答",
+        focusLine: "I usually read for a while after dinner.",
+        prompt: "What do you usually do after dinner?",
+        zh: "晚饭后你通常做什么？",
+        answer: "I usually read for a while after dinner. Sometimes I also play with my sister.",
+        task: "先回答 1 句，再加一个 because 或 sometimes。",
+        chips: ["usually", "sometimes", "because", "after dinner"]
+      },
+      {
+        id: "picture_talk",
+        label: "图片描述",
+        short: "看图说话",
+        focusLine: "There is a girl reading in the living room.",
+        prompt: "Describe a family picture.",
+        zh: "描述一张家庭照片。",
+        answer: "There is a girl reading in the living room. Her little sister is playing with toys next to her.",
+        task: "用 There is / There are 说 2 句，再补一个动作。",
+        chips: ["There is", "next to", "reading", "playing"]
+      },
+      {
+        id: "short_reading",
+        label: "读一段",
+        short: "理解短文",
+        focusLine: "Mia likes weekends because she can spend more time with her family.",
+        prompt: "Read and answer: Why does Mia like weekends?",
+        zh: "读短文并回答：Mia 为什么喜欢周末？",
+        answer: "Mia likes weekends because she can spend more time with her family.",
+        task: "听一遍，读一遍，再用 because 回答问题。",
+        chips: ["weekends", "spend time", "family", "because"]
+      },
+      {
+        id: "write_one",
+        label: "写一句",
+        short: "邮件和留言",
+        focusLine: "I am writing to tell you about my weekend.",
+        prompt: "Write one sentence about your weekend.",
+        zh: "写一句关于周末的话。",
+        answer: "I am writing to tell you about my weekend. I went to the park and had a great time.",
+        task: "先写 1 句，再口头换一个地点或活动。",
+        chips: ["I am writing to", "weekend", "went to", "had a great time"]
+      }
+    ]
+  },
+  younger: {
+    title: "听听说说",
+    kicker: "启蒙输入",
+    goal: "用动作、物品和固定小句做轻松输入，只要愿意听和模仿一个词就算有效。",
+    checkLabel: "完成今日听说",
+    doneLabel: "今日听说已完成",
+    favoriteGroup: "听听说说",
+    modules: [
+      {
+        id: "actions",
+        label: "动作词",
+        short: "边做边听",
+        focusLine: "Jump, jump, jump.",
+        prompt: "Do the action.",
+        zh: "跟着动作听一听。",
+        answer: "Jump, jump, jump. Clap your hands. Turn around.",
+        task: "成人做动作说英文，孩子愿意跟一个动作就够。",
+        chips: ["jump", "clap", "turn", "go"]
+      },
+      {
+        id: "colors",
+        label: "颜色选择",
+        short: "二选一",
+        focusLine: "Red or blue?",
+        prompt: "Choose one color.",
+        zh: "选一个颜色。",
+        answer: "Red or blue? I like red. Give me the blue one, please.",
+        task: "拿真实物品问二选一，不要求完整句。",
+        chips: ["red", "blue", "yellow", "green"]
+      },
+      {
+        id: "bedtime_words",
+        label: "睡前小句",
+        short: "固定仪式",
+        focusLine: "Good night. Sweet dreams.",
+        prompt: "Say good night.",
+        zh: "睡前固定说一句。",
+        answer: "Good night. Sweet dreams. I love you.",
+        task: "每天固定同一句，孩子只听也可以。",
+        chips: ["night", "sleep", "hug", "love"]
+      },
+      {
+        id: "toys",
+        label: "玩具和家人",
+        short: "物品词",
+        focusLine: "Where is your teddy bear?",
+        prompt: "Find the toy.",
+        zh: "找一找玩具。",
+        answer: "Where is your teddy bear? Here it is. My teddy bear is soft.",
+        task: "用玩具做输入，孩子说 teddy 或 bear 就算完成。",
+        chips: ["teddy bear", "doll", "ball", "soft"]
+      }
+    ]
+  }
+};
+
 const scenePresets = [
   {
     keys: ["医院", "看病", "医生", "发烧", "感冒"],
@@ -400,6 +511,7 @@ if (storedGeneratedScene) {
 
 let activeSceneId = storedGeneratedScene ? storedGeneratedScene.id : "dinner";
 let activeAdultSceneId = localStorage.getItem("familyEnglishAdultScene") || adultPracticeScenes[0].id;
+let activeGrowthModuleId = localStorage.getItem("familyEnglishGrowthModule") || growthProfiles.older.modules[0].id;
 let currentMode = localStorage.getItem("familyEnglishMode") || "family";
 let activeCoachIndex = 0;
 let checkIns = loadCheckIns();
@@ -413,7 +525,12 @@ let youngerLevel = localStorage.getItem("familyEnglishYoungerLevel") || "word";
 let generationVariant = Number(localStorage.getItem("familyEnglishGenerationVariant") || "0");
 let adultAnswerVisible = false;
 
-if (!["family", "adult"].includes(currentMode)) {
+if (olderLevel === "pet") {
+  olderLevel = "advanced";
+  localStorage.setItem("familyEnglishOlderLevel", olderLevel);
+}
+
+if (!["family", "adult", "older", "younger"].includes(currentMode)) {
   currentMode = "family";
 }
 
@@ -424,6 +541,7 @@ if (!adultPracticeScenes.some((scene) => scene.id === activeAdultSceneId)) {
 const modeSwitch = document.querySelector("#modeSwitch");
 const familyModeViews = document.querySelectorAll(".family-mode-view");
 const adultModeViews = document.querySelectorAll(".adult-mode-view");
+const growthModeViews = document.querySelectorAll(".growth-mode-view");
 const sceneTabs = document.querySelector("#sceneTabs");
 const talkMenu = document.querySelector("#talkMenu");
 const sceneTitle = document.querySelector("#sceneTitle");
@@ -458,6 +576,13 @@ const showAdultAnswerBtn = document.querySelector("#showAdultAnswerBtn");
 const adultDrillList = document.querySelector("#adultDrillList");
 const adultCheckBtn = document.querySelector("#adultCheckBtn");
 const playAdultFocusBtn = document.querySelector("#playAdultFocusBtn");
+const growthKicker = document.querySelector("#growthKicker");
+const growthTitle = document.querySelector("#growthTitle");
+const growthGoal = document.querySelector("#growthGoal");
+const growthTabs = document.querySelector("#growthTabs");
+const growthCard = document.querySelector("#growthCard");
+const growthCheckBtn = document.querySelector("#growthCheckBtn");
+const playGrowthFocusBtn = document.querySelector("#playGrowthFocusBtn");
 
 function loadCheckIns() {
   try {
@@ -520,7 +645,13 @@ function formatToday() {
     day: "numeric",
     weekday: "short"
   });
-  const modeLabel = currentMode === "adult" ? "今日 5 分钟自己开口" : "今日 5 分钟家庭英语";
+  const modeLabels = {
+    family: "今日 5 分钟家里自然说",
+    adult: "今日 5 分钟我的表达",
+    older: "今日 10 分钟进阶英语",
+    younger: "今日 3 分钟听听说说"
+  };
+  const modeLabel = modeLabels[currentMode] || modeLabels.family;
   todayText.textContent = `${formatter.format(new Date())} · ${modeLabel}`;
 }
 
@@ -532,12 +663,23 @@ function currentAdultScene() {
   return adultPracticeScenes.find((scene) => scene.id === activeAdultSceneId) || adultPracticeScenes[0];
 }
 
+function currentGrowthProfile() {
+  return growthProfiles[currentMode] || growthProfiles.older;
+}
+
+function currentGrowthModule() {
+  const profile = currentGrowthProfile();
+  return profile.modules.find((module) => module.id === activeGrowthModuleId) || profile.modules[0];
+}
+
 function entryMode(item) {
   return item.mode || "family";
 }
 
 function currentProgressId() {
-  return currentMode === "adult" ? activeAdultSceneId : activeSceneId;
+  if (currentMode === "adult") return activeAdultSceneId;
+  if (currentMode === "older" || currentMode === "younger") return currentGrowthModule().id;
+  return activeSceneId;
 }
 
 function todayPrompt(scene) {
@@ -623,7 +765,7 @@ function createGeneratedScene(input, variant = 0) {
         { en: `I can see a ${preset.object}.`, zh: `我能看到一个${preset.zhObject}。` },
         { en: `I want to ${preset.action}.`, zh: `我想${preset.zhAction}。` }
       ],
-      pet: [
+      advanced: [
         { en: `I can see a ${preset.object} in the ${preset.place}.`, zh: `我能在${preset.zhPlace}看到一个${preset.zhObject}。` },
         { en: `I want to ${preset.action} because it is important.`, zh: `我想${preset.zhAction}，因为这很重要。` },
         { en: `This is useful in my daily life.`, zh: "这在我的日常生活里有用。" }
@@ -667,7 +809,7 @@ function getLinesForGroup(scene, key) {
 
   if (key === "olderChildResponses") {
     if (olderLevel === "simple") return (scene[key] || []).slice(0, 2);
-    if (olderLevel === "pet") return scene[key] || [];
+    if (olderLevel === "advanced") return scene[key] || [];
     return (scene[key] || []).slice(0, 2);
   }
 
@@ -730,6 +872,14 @@ function renderProgress() {
     adultCheckBtn.innerHTML = todayDone
       ? `${checkIcon()} 今日口语已打卡`
       : `${checkIcon()} 完成今日口语打卡`;
+  }
+  if (growthCheckBtn) {
+    const profile = currentMode === "older" || currentMode === "younger" ? currentGrowthProfile() : null;
+    if (profile) {
+      growthCheckBtn.innerHTML = todayDone
+        ? `${checkIcon()} ${profile.doneLabel}`
+        : `${checkIcon()} ${profile.checkLabel}`;
+    }
   }
 }
 
@@ -800,6 +950,34 @@ function renderReview() {
         latest
           ? `最近一次完成：${escapeHtml(latest.sceneLabel || latest.sceneId)}。建议明天复用同一类场景，再换关键词说一遍。`
           : "本周还没有自己的口语打卡。先完成一次 3 句跟读，复盘会自动更新。"
+      }</p>
+    `;
+    return;
+  }
+
+  if (currentMode === "older" || currentMode === "younger") {
+    const profile = currentGrowthProfile();
+    const growthFavoriteCount = favoriteLines.filter((line) => line.groupTitle === profile.favoriteGroup).length;
+    reviewTitle.textContent = currentMode === "older" ? "进阶复盘" : "听说复盘";
+    reviewSummary.innerHTML = `
+      <div class="review-grid">
+        <div class="review-metric">
+          <strong>${uniqueDays.size}</strong>
+          <span>练习天数</span>
+        </div>
+        <div class="review-metric">
+          <strong>${recent.length}</strong>
+          <span>完成模块</span>
+        </div>
+        <div class="review-metric">
+          <strong>${growthFavoriteCount}</strong>
+          <span>收藏句子</span>
+        </div>
+      </div>
+      <p class="review-note">${
+        latest
+          ? `最近一次完成：${escapeHtml(latest.sceneLabel || latest.sceneId)}。保持轻松复用，比一次练很多更重要。`
+          : "本周还没有这个模式的打卡。先完成一个小模块，复盘会自动更新。"
       }</p>
     `;
     return;
@@ -960,6 +1138,9 @@ function renderModeVisibility() {
   adultModeViews.forEach((element) => {
     element.hidden = currentMode !== "adult";
   });
+  growthModeViews.forEach((element) => {
+    element.hidden = currentMode !== "older" && currentMode !== "younger";
+  });
 }
 
 function renderAdultTabs() {
@@ -1014,6 +1195,62 @@ function renderAdultPractice() {
   adultDrillList.innerHTML = scene.drills.map((line) => renderAdultDrill(line, scene)).join("");
 }
 
+function renderGrowthTabs() {
+  const profile = currentGrowthProfile();
+  growthTabs.innerHTML = profile.modules
+    .map(
+      (module) => `
+        <button class="growth-tab" type="button" data-growth-module="${module.id}" aria-selected="${module.id === currentGrowthModule().id}">
+          <strong>${escapeHtml(module.label)}</strong>
+          <span>${escapeHtml(module.short)}</span>
+        </button>
+      `
+    )
+    .join("");
+}
+
+function renderGrowthPractice() {
+  const profile = currentGrowthProfile();
+  let module = currentGrowthModule();
+  if (!profile.modules.some((item) => item.id === activeGrowthModuleId)) {
+    module = profile.modules[0];
+    activeGrowthModuleId = module.id;
+    localStorage.setItem("familyEnglishGrowthModule", activeGrowthModuleId);
+  }
+
+  growthKicker.textContent = profile.kicker;
+  growthTitle.textContent = profile.title;
+  growthGoal.textContent = profile.goal;
+  renderGrowthTabs();
+
+  const saved = isFavorite(module.focusLine);
+  growthCard.innerHTML = `
+    <section class="growth-section primary">
+      <span class="growth-card-label">今天小任务</span>
+      <p>${escapeHtml(module.zh)}</p>
+      <p class="english">${escapeHtml(module.prompt)}</p>
+    </section>
+    <section class="growth-section">
+      <span class="growth-card-label">重点句</span>
+      <p class="english">${escapeHtml(module.focusLine)}</p>
+      <p>${escapeHtml(module.task)}</p>
+      <div class="growth-actions">
+        <button class="compact-action" type="button" data-growth-play="${escapeAttr(module.focusLine)}">播放重点句</button>
+        <button class="compact-action" type="button" data-growth-favorite-en="${escapeAttr(module.focusLine)}" data-growth-favorite-zh="${escapeAttr(module.zh)}">
+          ${saved ? "已收藏" : "收藏"}
+        </button>
+      </div>
+    </section>
+    <section class="growth-section">
+      <span class="growth-card-label">参考表达</span>
+      <p class="english">${escapeHtml(module.answer)}</p>
+      <div class="growth-chip-row">
+        ${module.chips.map((chip) => `<span class="growth-chip">${escapeHtml(chip)}</span>`).join("")}
+      </div>
+    </section>
+  `;
+}
+
 function renderApp() {
   formatToday();
   renderModeVisibility();
@@ -1021,6 +1258,13 @@ function renderApp() {
   if (currentMode === "adult") {
     renderProgress();
     renderAdultPractice();
+    renderFavorites();
+    renderReview();
+    return;
+  }
+  if (currentMode === "older" || currentMode === "younger") {
+    renderProgress();
+    renderGrowthPractice();
     renderFavorites();
     renderReview();
     return;
@@ -1342,6 +1586,55 @@ adultCheckBtn.addEventListener("click", () => {
   renderApp();
 });
 
+growthTabs.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-growth-module]");
+  if (!button) return;
+  activeGrowthModuleId = button.dataset.growthModule;
+  localStorage.setItem("familyEnglishGrowthModule", activeGrowthModuleId);
+  renderApp();
+});
+
+growthCard.addEventListener("click", (event) => {
+  const playButton = event.target.closest("[data-growth-play]");
+  if (playButton) {
+    speak(playButton.dataset.growthPlay, playButton);
+    return;
+  }
+
+  const favoriteButton = event.target.closest("[data-growth-favorite-en]");
+  if (!favoriteButton) return;
+  toggleFavorite(
+    {
+      en: favoriteButton.dataset.growthFavoriteEn,
+      zh: favoriteButton.dataset.growthFavoriteZh
+    },
+    currentGrowthProfile().favoriteGroup,
+    currentGrowthModule().label
+  );
+});
+
+playGrowthFocusBtn.addEventListener("click", () => {
+  speak(currentGrowthModule().focusLine, playGrowthFocusBtn);
+});
+
+growthCheckBtn.addEventListener("click", () => {
+  const today = getTodayKey();
+  const module = currentGrowthModule();
+  const entry = {
+    date: today,
+    sceneId: module.id,
+    mode: currentMode,
+    completed: true,
+    sceneLabel: module.label,
+    growthTitle: currentGrowthProfile().title
+  };
+
+  checkIns = checkIns.filter((item) => !(item.date === today && item.sceneId === module.id && entryMode(item) === currentMode));
+  checkIns.push(entry);
+  saveCheckIns();
+  renderApp();
+});
+
 checkForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const formData = new FormData(checkForm);
@@ -1349,6 +1642,7 @@ checkForm.addEventListener("submit", (event) => {
   const entry = {
     date: today,
     sceneId: activeSceneId,
+    mode: "family",
     completed: true,
     sceneLabel: currentScene().label,
     olderChildMood: formData.get("olderMood") || "not_recorded",
@@ -1356,7 +1650,7 @@ checkForm.addEventListener("submit", (event) => {
     adultNote: formData.get("adultNote") || ""
   };
 
-  checkIns = checkIns.filter((item) => !(item.date === today && item.sceneId === activeSceneId));
+  checkIns = checkIns.filter((item) => !(item.date === today && item.sceneId === activeSceneId && entryMode(item) === "family"));
   checkIns.push(entry);
   saveCheckIns();
   renderProgress();
