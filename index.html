@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#17865f" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="家庭英语陪练" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="description" content="每天 5 分钟，把家庭真实场景变成孩子愿意开口的英语互动。" />
+    <title>家庭英语陪练 V1 原型</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+    <link rel="icon" href="./assets/icon-192.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace" aria-label="家庭英语陪练">
+        <header class="topbar">
+          <div>
+            <h1>家庭英语陪练</h1>
+            <p id="todayText">今日 5 分钟家庭英语</p>
+          </div>
+          <div class="streak" aria-label="7天进度">
+            <span class="streak-count" id="streakCount">0/7</span>
+            <span class="streak-label">本周完成</span>
+          </div>
+        </header>
+
+        <nav class="scene-tabs" id="sceneTabs" aria-label="场景切换"></nav>
+
+        <section class="task-panel" aria-labelledby="sceneTitle">
+          <div class="scene-head">
+            <div>
+              <p class="scene-kicker">今日场景</p>
+              <h2 id="sceneTitle"></h2>
+              <p id="sceneGoal"></p>
+            </div>
+            <button class="icon-button accent" id="playSceneBtn" type="button" aria-label="播放今日重点句">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5v14l11-7z"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="voice-bar" aria-label="声音设置">
+            <div class="voice-select-wrap">
+              <label for="voiceSelect">英文声线</label>
+              <select id="voiceSelect"></select>
+            </div>
+            <div class="speed-toggle" id="speedControls" role="group" aria-label="语速">
+              <button type="button" data-speed="slow" aria-pressed="true">慢速</button>
+              <button type="button" data-speed="normal" aria-pressed="false">正常</button>
+              <button type="button" data-speed="fast125" aria-pressed="false">1.25x</button>
+              <button type="button" data-speed="fast150" aria-pressed="false">1.5x</button>
+            </div>
+            <p id="voiceHint">正在读取浏览器声线...</p>
+          </div>
+
+          <div class="progress-strip" id="progressStrip" aria-label="最近7天打卡"></div>
+
+          <div class="talk-menu" id="talkMenu"></div>
+        </section>
+      </section>
+
+      <aside class="side-rail" aria-label="家长工具">
+        <section class="coach-panel">
+          <div class="panel-head">
+            <h2>成人引导提示</h2>
+            <button class="icon-button" id="refreshCoachBtn" type="button" aria-label="换一个提示">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 12a9 9 0 0 1-15.1 6.6"></path>
+                <path d="M3 12A9 9 0 0 1 18.1 5.4"></path>
+                <path d="M18 9V5h4"></path>
+                <path d="M6 15v4H2"></path>
+              </svg>
+            </button>
+          </div>
+          <p id="coachNote"></p>
+          <div class="coach-actions" id="coachActions"></div>
+        </section>
+
+        <section class="check-panel">
+          <div class="panel-head">
+            <h2>今日打卡</h2>
+            <span id="completionState">未完成</span>
+          </div>
+
+          <form id="checkForm">
+            <fieldset>
+              <legend>9 岁孩子状态</legend>
+              <label>
+                <input type="radio" name="olderMood" value="said_sentence" />
+                愿意说完整句
+              </label>
+              <label>
+                <input type="radio" name="olderMood" value="said_keyword" />
+                只说关键词
+              </label>
+              <label>
+                <input type="radio" name="olderMood" value="not_today" />
+                今天不想说
+              </label>
+            </fieldset>
+
+            <fieldset>
+              <legend>3 岁孩子状态</legend>
+              <label>
+                <input type="radio" name="youngerMood" value="imitated" />
+                愿意模仿
+              </label>
+              <label>
+                <input type="radio" name="youngerMood" value="listened" />
+                只愿意听
+              </label>
+              <label>
+                <input type="radio" name="youngerMood" value="not_today" />
+                今天不参与
+              </label>
+            </fieldset>
+
+            <label class="note-label" for="adultNote">备注</label>
+            <textarea id="adultNote" name="adultNote" rows="3" placeholder="例如：孩子更喜欢选择题，不想重复太多遍"></textarea>
+
+            <button class="primary-action" type="submit">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5"></path>
+              </svg>
+              完成今日打卡
+            </button>
+          </form>
+        </section>
+      </aside>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
