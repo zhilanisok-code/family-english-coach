@@ -205,12 +205,90 @@ const groupConfig = [
   ["youngerChildResponses", "3 岁回应", "单词或短短语就够"]
 ];
 
-let activeSceneId = "dinner";
+const scenePresets = [
+  {
+    keys: ["医院", "看病", "医生", "发烧", "感冒"],
+    label: "去医院",
+    short: "看病路上",
+    object: "doctor",
+    zhObject: "医生",
+    place: "hospital",
+    zhPlace: "医院",
+    action: "feel better",
+    zhAction: "感觉好一点"
+  },
+  {
+    keys: ["超市", "水果", "买菜", "购物", "买奶茶", "奶茶"],
+    label: "买东西",
+    short: "购物聊天",
+    object: "apple",
+    zhObject: "苹果",
+    place: "shop",
+    zhPlace: "商店",
+    action: "buy apples",
+    zhAction: "买苹果"
+  },
+  {
+    keys: ["坐车", "开车", "地铁", "公交", "路上"],
+    label: "坐车",
+    short: "路上 5 分钟",
+    object: "car",
+    zhObject: "车",
+    place: "road",
+    zhPlace: "路上",
+    action: "look outside",
+    zhAction: "看窗外"
+  },
+  {
+    keys: ["作业", "写作业", "读书", "练琴", "学习"],
+    label: "写作业",
+    short: "学习前后",
+    object: "book",
+    zhObject: "书",
+    place: "desk",
+    zhPlace: "书桌",
+    action: "finish my homework",
+    zhAction: "完成作业"
+  },
+  {
+    keys: ["公园", "运动", "散步", "游乐场", "户外"],
+    label: "去公园",
+    short: "户外观察",
+    object: "tree",
+    zhObject: "树",
+    place: "park",
+    zhPlace: "公园",
+    action: "play outside",
+    zhAction: "在外面玩"
+  }
+];
+
+const defaultPreset = {
+  label: "自定义场景",
+  short: "真实生活",
+  object: "thing",
+  zhObject: "东西",
+  place: "home",
+  zhPlace: "家里",
+  action: "try it",
+  zhAction: "试一试"
+};
+
+const storedGeneratedScene = loadGeneratedScene();
+if (storedGeneratedScene) {
+  scenes.unshift(storedGeneratedScene);
+}
+
+let activeSceneId = storedGeneratedScene ? storedGeneratedScene.id : "dinner";
 let activeCoachIndex = 0;
 let checkIns = loadCheckIns();
+let favoriteLines = loadFavorites();
 let availableEnglishVoices = [];
 let selectedVoiceURI = localStorage.getItem("familyEnglishVoiceURI") || "";
 let selectedSpeed = localStorage.getItem("familyEnglishSpeed") || "slow";
+let olderLevel = localStorage.getItem("familyEnglishOlderLevel") || "standard";
+let youngerLevel = localStorage.getItem("familyEnglishYoungerLevel") || "word";
+let generationVariant = Number(localStorage.getItem("familyEnglishGenerationVariant") || "0");
 
 const sceneTabs = document.querySelector("#sceneTabs");
 const talkMenu = document.querySelector("#talkMenu");
@@ -228,6 +306,14 @@ const completionState = document.querySelector("#completionState");
 const voiceSelect = document.querySelector("#voiceSelect");
 const voiceHint = document.querySelector("#voiceHint");
 const speedControls = document.querySelector("#speedControls");
+const customSceneInput = document.querySelector("#customSceneInput");
+const generateCustomBtn = document.querySelector("#generateCustomBtn");
+const regenerateBtn = document.querySelector("#regenerateBtn");
+const olderLevelControls = document.querySelector("#olderLevelControls");
+const youngerLevelControls = document.querySelector("#youngerLevelControls");
+const favoritesList = document.querySelector("#favoritesList");
+const clearFavoritesBtn = document.querySelector("#clearFavoritesBtn");
+const reviewSummary = document.querySelector("#reviewSummary");
 
 function loadCheckIns() {
   try {
@@ -239,6 +325,31 @@ function loadCheckIns() {
 
 function saveCheckIns() {
   localStorage.setItem("familyEnglishCheckIns", JSON.stringify(checkIns));
+}
+
+function loadFavorites() {
+  try {
+    return JSON.parse(localStorage.getItem("familyEnglishFavorites") || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function saveFavorites() {
+  localStorage.setItem("familyEnglishFavorites", JSON.stringify(favoriteLines));
+}
+
+function loadGeneratedScene() {
+  try {
+    const scene = JSON.parse(localStorage.getItem("familyEnglishGeneratedScene") || "null");
+    return scene && scene.id && scene.label ? scene : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveGeneratedScene(scene) {
+  localStorage.setItem("familyEnglishGeneratedScene", JSON.stringify(scene));
 }
 
 function getTodayKey(offset = 0) {
@@ -260,13 +371,137 @@ function currentScene() {
   return scenes.find((scene) => scene.id === activeSceneId) || scenes[0];
 }
 
+function findPreset(input) {
+  const text = input.toLowerCase();
+  return scenePresets.find((preset) => preset.keys.some((key) => text.includes(key.toLowerCase()))) || defaultPreset;
+}
+
+function cleanSceneLabel(input, preset) {
+  const trimmed = input.trim().replace(/\s+/g, " ");
+  if (!trimmed) return preset.label;
+  return trimmed.length > 12 ? `${trimmed.slice(0, 12)}...` : trimmed;
+}
+
+function createGeneratedScene(input, variant = 0) {
+  const preset = findPreset(input);
+  const label = cleanSceneLabel(input, preset);
+  const id = `custom_${Date.now()}`;
+  const variants = [
+    {
+      adult: [`What can you see in the ${preset.place}?`, `Do you want to ${preset.action}?`],
+      adultZh: [`你在${preset.zhPlace}能看到什么？`, `你想${preset.zhAction}吗？`],
+      booster: [`Look, a ${preset.object}.`, `Big or small?`],
+      boosterZh: [`看，一个${preset.zhObject}。`, `大的还是小的？`]
+    },
+    {
+      adult: [`Let's talk about the ${preset.object}.`, `How do you feel now?`],
+      adultZh: [`我们聊聊${preset.zhObject}。`, `你现在感觉怎么样？`],
+      booster: [`One more try?`, `Tell me one word.`],
+      boosterZh: [`再试一次？`, `说一个词。`]
+    },
+    {
+      adult: [`Can you say ${preset.object}?`, `What should we do next?`],
+      adultZh: [`你会说 ${preset.object} 吗？`, `接下来我们做什么？`],
+      booster: [`Good idea.`, `Let's do it.`],
+      boosterZh: [`好主意。`, `我们开始吧。`]
+    }
+  ];
+  const pack = variants[variant % variants.length];
+
+  return {
+    id,
+    custom: true,
+    label,
+    short: "自定义",
+    goal: `围绕“${label}”做 3-5 分钟家庭英语互动。`,
+    focusLine: pack.adult[0],
+    adultGuides: [
+      { en: pack.adult[0], zh: pack.adultZh[0], tip: "直接在真实场景里说，不需要先解释语法。" },
+      { en: pack.adult[1], zh: pack.adultZh[1], tip: "孩子卡住时，可以只让他说一个关键词。" }
+    ],
+    familyBoosters: [
+      { en: pack.booster[0], zh: pack.boosterZh[0], tip: "任意家庭成员都可以补这句。" },
+      { en: pack.booster[1], zh: pack.boosterZh[1], tip: "用短问题降低开口压力。" }
+    ],
+    olderChildResponses: [
+      { en: `I can see a ${preset.object}.`, zh: `我能看到一个${preset.zhObject}。` },
+      { en: `I want to ${preset.action}.`, zh: `我想${preset.zhAction}。` },
+      { en: `This is useful in my daily life.`, zh: "这在我的日常生活里有用。" }
+    ],
+    olderLevels: {
+      simple: [
+        { en: `I see a ${preset.object}.`, zh: `我看到一个${preset.zhObject}。` },
+        { en: "I like it.", zh: "我喜欢它。" }
+      ],
+      standard: [
+        { en: `I can see a ${preset.object}.`, zh: `我能看到一个${preset.zhObject}。` },
+        { en: `I want to ${preset.action}.`, zh: `我想${preset.zhAction}。` }
+      ],
+      pet: [
+        { en: `I can see a ${preset.object} in the ${preset.place}.`, zh: `我能在${preset.zhPlace}看到一个${preset.zhObject}。` },
+        { en: `I want to ${preset.action} because it is important.`, zh: `我想${preset.zhAction}，因为这很重要。` },
+        { en: `This is useful in my daily life.`, zh: "这在我的日常生活里有用。" }
+      ]
+    },
+    youngerChildResponses: [
+      { en: preset.object, zh: preset.zhObject },
+      { en: preset.place, zh: preset.zhPlace },
+      { en: "go", zh: "去/走" }
+    ],
+    youngerPhrases: [
+      { en: `my ${preset.object}`, zh: `我的${preset.zhObject}` },
+      { en: `go ${preset.place}`, zh: `去${preset.zhPlace}` },
+      { en: "I like it", zh: "我喜欢" }
+    ],
+    coachNotes: [
+      `今天围绕“${label}”说 1-2 句就够，重点是把英文放进真实生活。`,
+      "如果孩子不接话，成人先自己说一句，再让孩子选一个词重复。",
+      "不要把自定义场景变成考试，能自然出现一次英文就算有效。"
+    ]
+  };
+}
+
+function setGeneratedScene(scene) {
+  const existingIndex = scenes.findIndex((item) => item.custom);
+  if (existingIndex >= 0) {
+    scenes.splice(existingIndex, 1, scene);
+  } else {
+    scenes.unshift(scene);
+  }
+  saveGeneratedScene(scene);
+  activeSceneId = scene.id;
+  activeCoachIndex = 0;
+  renderTask();
+}
+
+function getLinesForGroup(scene, key) {
+  if (key === "olderChildResponses" && scene.olderLevels?.[olderLevel]) {
+    return scene.olderLevels[olderLevel];
+  }
+
+  if (key === "olderChildResponses") {
+    if (olderLevel === "simple") return (scene[key] || []).slice(0, 2);
+    if (olderLevel === "pet") return scene[key] || [];
+    return (scene[key] || []).slice(0, 2);
+  }
+
+  if (key === "youngerChildResponses" && youngerLevel === "phrase") {
+    return scene.youngerPhrases || (scene[key] || []).slice(0, 2).map((line) => ({
+      en: `my ${line.en}`,
+      zh: `我的${line.zh}`
+    }));
+  }
+
+  return scene[key] || [];
+}
+
 function renderSceneTabs() {
   sceneTabs.innerHTML = scenes
     .map(
       (scene) => `
         <button class="scene-tab" type="button" data-scene="${scene.id}" aria-selected="${scene.id === activeSceneId}">
-          <strong>${scene.label}</strong>
-          <span>${scene.short}</span>
+          <strong>${escapeHtml(scene.label)}</strong>
+          <span>${escapeHtml(scene.short)}</span>
         </button>
       `
     )
@@ -304,6 +539,75 @@ function renderProgress() {
   completionState.style.color = todayDone ? "var(--green-dark)" : "var(--coral)";
 }
 
+function renderLevelControls() {
+  olderLevelControls.querySelectorAll("[data-older-level]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.olderLevel === olderLevel));
+  });
+  youngerLevelControls.querySelectorAll("[data-younger-level]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.youngerLevel === youngerLevel));
+  });
+}
+
+function renderFavorites() {
+  if (!favoriteLines.length) {
+    favoritesList.innerHTML = '<p class="empty-state">还没有收藏。点每句右侧的心形按钮，把家里常用句留下来。</p>';
+    return;
+  }
+
+  favoritesList.innerHTML = favoriteLines
+    .slice(0, 8)
+    .map(
+      (line) => `
+        <div class="saved-line">
+          <div>
+            <p>${escapeHtml(line.en)}</p>
+            <span>${escapeHtml(line.zh)} · ${escapeHtml(line.sceneLabel || "未命名场景")} / ${escapeHtml(line.groupTitle || "句子")}</span>
+          </div>
+          <div class="saved-line-actions">
+            <button class="mini-icon" type="button" data-text="${escapeAttr(line.en)}" aria-label="播放 ${escapeAttr(line.en)}">
+              ${playIcon()}
+            </button>
+            <button class="mini-icon" type="button" data-remove-favorite="${escapeAttr(line.en)}" aria-label="删除收藏 ${escapeAttr(line.en)}">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
+          </div>
+        </div>
+      `
+    )
+    .join("");
+}
+
+function renderReview() {
+  const recentKeys = Array.from({ length: 7 }, (_, index) => getTodayKey(index - 6));
+  const recent = checkIns.filter((item) => recentKeys.includes(item.date) && item.completed);
+  const uniqueDays = new Set(recent.map((item) => item.date));
+  const spokenCount = recent.filter((item) => item.olderChildMood === "said_sentence" || item.olderChildMood === "said_keyword").length;
+  const imitatedCount = recent.filter((item) => item.youngerChildMood === "imitated").length;
+  const latest = recent[recent.length - 1];
+
+  reviewSummary.innerHTML = `
+    <div class="review-grid">
+      <div class="review-metric">
+        <strong>${uniqueDays.size}</strong>
+        <span>完成天数</span>
+      </div>
+      <div class="review-metric">
+        <strong>${spokenCount}</strong>
+        <span>9 岁开口</span>
+      </div>
+      <div class="review-metric">
+        <strong>${favoriteLines.length}</strong>
+        <span>收藏句子</span>
+      </div>
+    </div>
+    <p class="review-note">${
+      latest
+        ? `最近一次完成：${escapeHtml(latest.sceneLabel || latest.sceneId)}。${imitatedCount ? "3 岁孩子有模仿记录。" : "3 岁孩子本周还没有模仿记录。"}`
+        : "本周还没有打卡。先完成一次今日任务，复盘会自动更新。"
+    }</p>
+  `;
+}
+
 function playIcon() {
   return `
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -312,17 +616,53 @@ function playIcon() {
   `;
 }
 
+function heartIcon() {
+  return `
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"></path>
+    </svg>
+  `;
+}
+
+function isFavorite(en) {
+  return favoriteLines.some((line) => line.en === en);
+}
+
+function toggleFavorite(line, groupTitle) {
+  const scene = currentScene();
+  const exists = isFavorite(line.en);
+  if (exists) {
+    favoriteLines = favoriteLines.filter((item) => item.en !== line.en);
+  } else {
+    favoriteLines.unshift({
+      en: line.en,
+      zh: line.zh,
+      groupTitle,
+      sceneLabel: scene.label,
+      savedAt: new Date().toISOString()
+    });
+  }
+  favoriteLines = favoriteLines.slice(0, 30);
+  saveFavorites();
+  renderTask();
+}
+
 function renderLine(line, groupKey, index) {
+  const groupTitle = groupConfig.find(([key]) => key === groupKey)?.[1] || "句子";
+  const saved = isFavorite(line.en);
   return `
     <div class="line-row">
       <button class="play-line" type="button" data-text="${escapeAttr(line.en)}" aria-label="播放 ${escapeAttr(line.en)}">
         ${playIcon()}
       </button>
       <div>
-        <p class="english">${line.en}</p>
-        <p class="translation">${line.zh}</p>
-        ${line.tip ? `<p class="tip">${line.tip}</p>` : ""}
+        <p class="english">${escapeHtml(line.en)}</p>
+        <p class="translation">${escapeHtml(line.zh)}</p>
+        ${line.tip ? `<p class="tip">${escapeHtml(line.tip)}</p>` : ""}
       </div>
+      <button class="favorite-line ${saved ? "saved" : ""}" type="button" data-favorite-en="${escapeAttr(line.en)}" data-favorite-zh="${escapeAttr(line.zh)}" data-favorite-group="${escapeAttr(groupTitle)}" aria-label="${saved ? "取消收藏" : "收藏"} ${escapeAttr(line.en)}">
+        ${heartIcon()}
+      </button>
     </div>
   `;
 }
@@ -331,7 +671,7 @@ function renderTalkMenu() {
   const scene = currentScene();
   talkMenu.innerHTML = groupConfig
     .map(([key, title, subtitle]) => {
-      const lines = scene[key] || [];
+      const lines = getLinesForGroup(scene, key);
       return `
         <section class="line-group" aria-labelledby="${key}-title">
           <div class="group-title">
@@ -373,8 +713,11 @@ function renderTask() {
   sceneGoal.textContent = scene.goal;
   renderSceneTabs();
   renderProgress();
+  renderLevelControls();
   renderTalkMenu();
   renderCoach();
+  renderFavorites();
+  renderReview();
 }
 
 function voiceScore(voice) {
@@ -488,6 +831,13 @@ function escapeAttr(value) {
     .replace(/>/g, "&gt;");
 }
 
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
 sceneTabs.addEventListener("click", (event) => {
   const button = event.target.closest("[data-scene]");
   if (!button) return;
@@ -497,6 +847,18 @@ sceneTabs.addEventListener("click", (event) => {
 });
 
 talkMenu.addEventListener("click", (event) => {
+  const favoriteButton = event.target.closest("[data-favorite-en]");
+  if (favoriteButton) {
+    toggleFavorite(
+      {
+        en: favoriteButton.dataset.favoriteEn,
+        zh: favoriteButton.dataset.favoriteZh
+      },
+      favoriteButton.dataset.favoriteGroup
+    );
+    return;
+  }
+
   const button = event.target.closest("[data-text]");
   if (!button) return;
   speak(button.dataset.text, button);
@@ -514,6 +876,31 @@ refreshCoachBtn.addEventListener("click", () => {
   renderCoach();
 });
 
+generateCustomBtn.addEventListener("click", () => {
+  const input = customSceneInput.value.trim();
+  if (!input) {
+    customSceneInput.focus();
+    return;
+  }
+  generationVariant += 1;
+  localStorage.setItem("familyEnglishGenerationVariant", String(generationVariant));
+  setGeneratedScene(createGeneratedScene(input, generationVariant));
+});
+
+customSceneInput.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter") return;
+  event.preventDefault();
+  generateCustomBtn.click();
+});
+
+regenerateBtn.addEventListener("click", () => {
+  const scene = currentScene();
+  const source = customSceneInput.value.trim() || scene.label;
+  generationVariant += 1;
+  localStorage.setItem("familyEnglishGenerationVariant", String(generationVariant));
+  setGeneratedScene(createGeneratedScene(source, generationVariant));
+});
+
 voiceSelect.addEventListener("change", () => {
   selectedVoiceURI = voiceSelect.value;
   localStorage.setItem("familyEnglishVoiceURI", selectedVoiceURI);
@@ -528,6 +915,42 @@ speedControls.addEventListener("click", (event) => {
   renderSpeedControls();
 });
 
+olderLevelControls.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-older-level]");
+  if (!button) return;
+  olderLevel = button.dataset.olderLevel;
+  localStorage.setItem("familyEnglishOlderLevel", olderLevel);
+  renderTask();
+});
+
+youngerLevelControls.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-younger-level]");
+  if (!button) return;
+  youngerLevel = button.dataset.youngerLevel;
+  localStorage.setItem("familyEnglishYoungerLevel", youngerLevel);
+  renderTask();
+});
+
+favoritesList.addEventListener("click", (event) => {
+  const removeButton = event.target.closest("[data-remove-favorite]");
+  if (removeButton) {
+    favoriteLines = favoriteLines.filter((line) => line.en !== removeButton.dataset.removeFavorite);
+    saveFavorites();
+    renderTask();
+    return;
+  }
+
+  const playButton = event.target.closest("[data-text]");
+  if (!playButton) return;
+  speak(playButton.dataset.text, playButton);
+});
+
+clearFavoritesBtn.addEventListener("click", () => {
+  favoriteLines = [];
+  saveFavorites();
+  renderTask();
+});
+
 playSceneBtn.addEventListener("click", () => {
   speak(currentScene().focusLine, playSceneBtn);
 });
@@ -540,6 +963,7 @@ checkForm.addEventListener("submit", (event) => {
     date: today,
     sceneId: activeSceneId,
     completed: true,
+    sceneLabel: currentScene().label,
     olderChildMood: formData.get("olderMood") || "not_recorded",
     youngerChildMood: formData.get("youngerMood") || "not_recorded",
     adultNote: formData.get("adultNote") || ""
@@ -549,6 +973,7 @@ checkForm.addEventListener("submit", (event) => {
   checkIns.push(entry);
   saveCheckIns();
   renderProgress();
+  renderReview();
   completionState.textContent = "已完成";
 });
 

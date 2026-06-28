@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-title" content="家庭英语陪练" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="description" content="每天 5 分钟，把家庭真实场景变成孩子愿意开口的英语互动。" />
-    <title>家庭英语陪练 V1 原型</title>
+    <title>家庭英语陪练 V1.1</title>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
     <link rel="icon" href="./assets/icon-192.png" />
@@ -30,6 +30,17 @@
 
         <nav class="scene-tabs" id="sceneTabs" aria-label="场景切换"></nav>
 
+        <section class="generator-panel" aria-labelledby="generatorTitle">
+          <div>
+            <p class="section-kicker">今天真实场景</p>
+            <h2 id="generatorTitle">把家里正在发生的事变成英语</h2>
+          </div>
+          <div class="generator-form">
+            <input id="customSceneInput" type="text" maxlength="28" placeholder="例如：去医院、坐车、买水果、写作业" />
+            <button class="secondary-action" id="generateCustomBtn" type="button">生成话术</button>
+          </div>
+        </section>
+
         <section class="task-panel" aria-labelledby="sceneTitle">
           <div class="scene-head">
             <div>
@@ -37,11 +48,14 @@
               <h2 id="sceneTitle"></h2>
               <p id="sceneGoal"></p>
             </div>
-            <button class="icon-button accent" id="playSceneBtn" type="button" aria-label="播放今日重点句">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M8 5v14l11-7z"></path>
-              </svg>
-            </button>
+            <div class="scene-actions">
+              <button class="compact-action" id="regenerateBtn" type="button">换一组</button>
+              <button class="icon-button accent" id="playSceneBtn" type="button" aria-label="播放今日重点句">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 5v14l11-7z"></path>
+                </svg>
+              </button>
+            </div>
           </div>
 
           <div class="voice-bar" aria-label="声音设置">
@@ -56,6 +70,24 @@
               <button type="button" data-speed="fast150" aria-pressed="false">1.5x</button>
             </div>
             <p id="voiceHint">正在读取浏览器声线...</p>
+          </div>
+
+          <div class="level-bar" aria-label="学习难度">
+            <div>
+              <span class="level-label">9 岁回应</span>
+              <div class="level-toggle" id="olderLevelControls" role="group" aria-label="9岁难度">
+                <button type="button" data-older-level="simple" aria-pressed="false">简单</button>
+                <button type="button" data-older-level="standard" aria-pressed="true">标准</button>
+                <button type="button" data-older-level="pet" aria-pressed="false">PET</button>
+              </div>
+            </div>
+            <div>
+              <span class="level-label">3 岁回应</span>
+              <div class="level-toggle" id="youngerLevelControls" role="group" aria-label="3岁难度">
+                <button type="button" data-younger-level="word" aria-pressed="true">单词</button>
+                <button type="button" data-younger-level="phrase" aria-pressed="false">短语</button>
+              </div>
+            </div>
           </div>
 
           <div class="progress-strip" id="progressStrip" aria-label="最近7天打卡"></div>
@@ -130,6 +162,22 @@
               完成今日打卡
             </button>
           </form>
+        </section>
+
+        <section class="favorites-panel">
+          <div class="panel-head">
+            <h2>收藏句子</h2>
+            <button class="text-action" id="clearFavoritesBtn" type="button">清空</button>
+          </div>
+          <div class="saved-lines" id="favoritesList"></div>
+        </section>
+
+        <section class="review-panel">
+          <div class="panel-head">
+            <h2>7天复盘</h2>
+            <span id="reviewBadge">本地记录</span>
+          </div>
+          <div class="review-summary" id="reviewSummary"></div>
         </section>
       </aside>
     </main>
