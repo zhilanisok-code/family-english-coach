@@ -435,6 +435,157 @@ const growthProfiles = {
   }
 };
 
+const familyLearningByScene = {
+  dinner: {
+    title: "饭桌词卡和小阅读",
+    goal: "把饭桌上真实会说的话留下来，先会用，再慢慢记住。",
+    words: [
+      { en: "spoon", zh: "勺子", example: "Can I have a spoon, please?" },
+      { en: "soup", zh: "汤", example: "The soup is warm." },
+      { en: "more", zh: "更多", example: "Can I have more rice?" },
+      { en: "finish", zh: "吃完/完成", example: "Please finish your soup." },
+      { en: "yummy", zh: "好吃", example: "This fish is yummy." }
+    ],
+    reading: {
+      title: "Dinner at Home",
+      body: "It is dinner time. Mia has rice, fish, and soup. The soup is warm. Dad asks, \"Do you like it?\" Mia says, \"Yes, it is yummy.\" Her little sister points to the spoon and says, \"spoon.\" Everyone smiles.",
+      prompt: "说一句：你今天晚饭最喜欢什么？",
+      favoriteLine: "The soup is warm."
+    }
+  },
+  go_out: {
+    title: "出门词卡和小阅读",
+    goal: "把出门前常用的物品和动作变成自然提醒。",
+    words: [
+      { en: "ready", zh: "准备好了", example: "Are you ready?" },
+      { en: "shoes", zh: "鞋子", example: "Put on your shoes." },
+      { en: "jacket", zh: "外套", example: "I need my jacket." },
+      { en: "water bottle", zh: "水杯", example: "I have my water bottle." },
+      { en: "let's go", zh: "走吧", example: "Let's go to the park." }
+    ],
+    reading: {
+      title: "Before We Go",
+      body: "The family is going out. Mia puts on her shoes. She takes her water bottle. Mom says, \"Are you ready?\" Mia checks her bag and says, \"I am ready.\" Her little sister waves and says, \"go.\"",
+      prompt: "说一句：出门前你要带什么？",
+      favoriteLine: "I have my water bottle."
+    }
+  },
+  bath: {
+    title: "洗澡词卡和小阅读",
+    goal: "用动作和物品词做轻松输入，不拉长练习时间。",
+    words: [
+      { en: "water", zh: "水", example: "The water is warm." },
+      { en: "soap", zh: "肥皂", example: "Use the soap, please." },
+      { en: "towel", zh: "毛巾", example: "I need a towel." },
+      { en: "wash", zh: "洗", example: "Wash your hands." },
+      { en: "clean", zh: "干净", example: "All clean." }
+    ],
+    reading: {
+      title: "All Clean",
+      body: "It is bath time. The water is warm. Mia washes her hands with soap. Her little sister plays with water and says, \"water.\" Mom gives them a towel. Now everyone is clean.",
+      prompt: "说一句：洗澡时你会用到什么？",
+      favoriteLine: "The water is warm."
+    }
+  },
+  bedtime: {
+    title: "睡前词卡和小阅读",
+    goal: "把睡前固定小句沉淀下来，变成家庭仪式。",
+    words: [
+      { en: "sleepy", zh: "困了", example: "I feel sleepy now." },
+      { en: "hug", zh: "拥抱", example: "Can I have one hug?" },
+      { en: "dream", zh: "梦", example: "Sweet dreams." },
+      { en: "story", zh: "故事", example: "Let's read one story." },
+      { en: "good night", zh: "晚安", example: "Good night. Sleep tight." }
+    ],
+    reading: {
+      title: "Good Night",
+      body: "Mia is sleepy. She reads one story with Mom. Her little sister gives her a hug. Mom says, \"Good night. Sweet dreams.\" Mia says, \"Good night.\" The room is quiet.",
+      prompt: "说一句：睡前你想做什么？",
+      favoriteLine: "Good night. Sweet dreams."
+    }
+  },
+  weekend: {
+    title: "周末词卡和小阅读",
+    goal: "用路上看到的东西做观察表达，不需要专门坐下来学。",
+    words: [
+      { en: "park", zh: "公园", example: "I want to go to the park." },
+      { en: "tree", zh: "树", example: "I can see a big tree." },
+      { en: "fast", zh: "快的", example: "The car is very fast." },
+      { en: "outside", zh: "外面", example: "Let's play outside." },
+      { en: "color", zh: "颜色", example: "What color is it?" }
+    ],
+    reading: {
+      title: "A Weekend Walk",
+      body: "On the weekend, Mia walks outside with her family. She sees a big tree and a red car. Her little sister points at the car. Dad asks, \"What color is it?\" Mia says, \"It is red.\"",
+      prompt: "说一句：你在路上能看到什么？",
+      favoriteLine: "I can see a big tree."
+    }
+  }
+};
+
+const learningProfiles = {
+  family: {
+    kicker: "家庭输入",
+    title: "词卡和小阅读",
+    goal: "从今天的家庭场景里挑词和短句，少量、可复用。",
+    emptyTitle: "今日词卡和小阅读"
+  },
+  adult: {
+    kicker: "我的输入",
+    title: "我的词卡和小阅读",
+    goal: "把自己会用到的表达变成短语、例句和一小段输入。",
+    words: [
+      { en: "align on", zh: "对齐", example: "Let's align on the next steps first." },
+      { en: "deadline", zh: "截止时间", example: "We need to confirm the deadline." },
+      { en: "follow-through", zh: "推进到底", example: "This role needs strong follow-through skills." },
+      { en: "make time", zh: "抽时间", example: "Thank you for making time to meet with us." },
+      { en: "briefly", zh: "简短地", example: "Let me briefly walk you through the plan." }
+    ],
+    reading: {
+      title: "Five Useful Minutes",
+      body: "Today I do not need a long study session. I only need five useful minutes. I choose one real situation, say one sentence out loud, and reuse it later with my family or at work. Small, repeated practice is easier to keep.",
+      prompt: "说一句：今天你最想复用哪一句？",
+      favoriteLine: "Small, repeated practice is easier to keep."
+    }
+  },
+  older: {
+    kicker: "进阶输入",
+    title: "进阶词卡和小阅读",
+    goal: "用短语、短文和一句回答，补足听、说、读、写的输入。",
+    words: [
+      { en: "usually", zh: "通常", example: "I usually read after dinner." },
+      { en: "describe", zh: "描述", example: "Describe one thing in the picture." },
+      { en: "because", zh: "因为", example: "I like weekends because I can play outside." },
+      { en: "next to", zh: "在旁边", example: "My sister is next to me." },
+      { en: "spend time", zh: "花时间/共度时间", example: "I spend time with my family." }
+    ],
+    reading: {
+      title: "Mia's Weekend",
+      body: "Mia likes weekends because she can spend more time with her family. On Saturday morning, she reads a story in the living room. Her little sister plays with a teddy bear next to her. In the afternoon, they go to the park. Mia sees a big tree and describes it to Dad.",
+      prompt: "回答一句：Why does Mia like weekends?",
+      favoriteLine: "Mia likes weekends because she can spend more time with her family."
+    }
+  },
+  younger: {
+    kicker: "轻输入",
+    title: "听听词卡和小阅读",
+    goal: "只做词、动作和固定小句，愿意听或模仿一个词就算有效。",
+    words: [
+      { en: "jump", zh: "跳", example: "Jump, jump, jump." },
+      { en: "clap", zh: "拍手", example: "Clap your hands." },
+      { en: "red", zh: "红色", example: "Red or blue?" },
+      { en: "teddy bear", zh: "泰迪熊", example: "Where is your teddy bear?" },
+      { en: "good night", zh: "晚安", example: "Good night. Sweet dreams." }
+    ],
+    reading: {
+      title: "A Tiny Story",
+      body: "A red ball. A blue cup. A soft teddy bear. Jump, clap, hug. Good night.",
+      prompt: "听完选一个词说出来：red、ball、bear、hug。",
+      favoriteLine: "A soft teddy bear."
+    }
+  }
+};
+
 const scenePresets = [
   {
     keys: ["医院", "看病", "医生", "发烧", "感冒"],
@@ -517,6 +668,8 @@ let activeCoachIndex = 0;
 let checkIns = loadCheckIns();
 let favoriteLines = loadFavorites();
 let adultReadLines = loadAdultReadLines();
+let wordStates = loadWordStates();
+let readingRecords = loadReadingRecords();
 let availableEnglishVoices = [];
 let selectedVoiceURI = localStorage.getItem("familyEnglishVoiceURI") || "";
 let selectedSpeed = localStorage.getItem("familyEnglishSpeed") || "slow";
@@ -583,6 +736,18 @@ const growthTabs = document.querySelector("#growthTabs");
 const growthCard = document.querySelector("#growthCard");
 const growthCheckBtn = document.querySelector("#growthCheckBtn");
 const playGrowthFocusBtn = document.querySelector("#playGrowthFocusBtn");
+const learningKicker = document.querySelector("#learningKicker");
+const learningTitle = document.querySelector("#learningTitle");
+const learningGoal = document.querySelector("#learningGoal");
+const playWordSetBtn = document.querySelector("#playWordSetBtn");
+const wordProgressText = document.querySelector("#wordProgressText");
+const wordCardList = document.querySelector("#wordCardList");
+const readingTitle = document.querySelector("#readingTitle");
+const readingBody = document.querySelector("#readingBody");
+const readingPrompt = document.querySelector("#readingPrompt");
+const playReadingBtn = document.querySelector("#playReadingBtn");
+const favoriteReadingBtn = document.querySelector("#favoriteReadingBtn");
+const markReadingBtn = document.querySelector("#markReadingBtn");
 
 function loadCheckIns() {
   try {
@@ -618,6 +783,31 @@ function loadAdultReadLines() {
 
 function saveAdultReadLines() {
   localStorage.setItem("familyEnglishAdultReadLines", JSON.stringify(adultReadLines));
+}
+
+function loadWordStates() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem("familyEnglishWordStates") || "{}");
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveWordStates() {
+  localStorage.setItem("familyEnglishWordStates", JSON.stringify(wordStates));
+}
+
+function loadReadingRecords() {
+  try {
+    return JSON.parse(localStorage.getItem("familyEnglishReadingRecords") || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function saveReadingRecords() {
+  localStorage.setItem("familyEnglishReadingRecords", JSON.stringify(readingRecords));
 }
 
 function loadGeneratedScene() {
@@ -672,6 +862,44 @@ function currentGrowthModule() {
   return profile.modules.find((module) => module.id === activeGrowthModuleId) || profile.modules[0];
 }
 
+function fallbackFamilyLearning(scene) {
+  const guide = scene.adultGuides?.[0] || { en: scene.focusLine, zh: "今日重点句" };
+  const booster = scene.familyBoosters?.[0] || guide;
+  const older = getLinesForGroup(scene, "olderChildResponses")[0] || guide;
+  const younger = getLinesForGroup(scene, "youngerChildResponses")[0] || booster;
+
+  return {
+    title: `${scene.label}词卡和小阅读`,
+    goal: "从今天生成的场景里挑几句可复用表达，先会说，再慢慢记住。",
+    words: [
+      { en: guide.en, zh: guide.zh, example: guide.en },
+      { en: booster.en, zh: booster.zh, example: booster.en },
+      { en: older.en, zh: older.zh, example: older.en },
+      { en: younger.en, zh: younger.zh, example: younger.en }
+    ],
+    reading: {
+      title: `${scene.label} Mini Reading`,
+      body: "Today we use English in real life. One person asks a short question. Another person answers with one word or one sentence. That is enough for today.",
+      prompt: "说一句：今天这个场景里你想复用哪一句？",
+      favoriteLine: guide.en
+    }
+  };
+}
+
+function currentLearningContent() {
+  if (currentMode === "family") {
+    const scene = currentScene();
+    const pack = familyLearningByScene[scene.id] || fallbackFamilyLearning(scene);
+    return {
+      ...learningProfiles.family,
+      ...pack,
+      kicker: learningProfiles.family.kicker
+    };
+  }
+
+  return learningProfiles[currentMode] || learningProfiles.family;
+}
+
 function entryMode(item) {
   return item.mode || "family";
 }
@@ -697,6 +925,27 @@ function isAdultLineRead(sceneId, text) {
 
 function adultReadCount(scene) {
   return scene.drills.filter((line) => isAdultLineRead(scene.id, line.en)).length;
+}
+
+function wordKey(word) {
+  return `${currentMode}::${word.en}`;
+}
+
+function setWordState(key, state) {
+  if (wordStates[key] === state) {
+    delete wordStates[key];
+  } else {
+    wordStates[key] = state;
+  }
+  saveWordStates();
+}
+
+function readingKey(content = currentLearningContent()) {
+  return `${getTodayKey()}::${currentMode}::${content.reading.title}`;
+}
+
+function isReadingDone(content = currentLearningContent()) {
+  return readingRecords.includes(readingKey(content));
 }
 
 function findPreset(input) {
@@ -1124,6 +1373,7 @@ function renderTask() {
   renderLevelControls();
   renderTalkMenu();
   renderCoach();
+  renderLearningPanel();
   renderFavorites();
   renderReview();
 }
@@ -1251,6 +1501,55 @@ function renderGrowthPractice() {
   `;
 }
 
+function renderWordCard(word) {
+  const key = wordKey(word);
+  const state = wordStates[key] || "";
+  const saved = isFavorite(word.example);
+  return `
+    <div class="word-card ${state}" data-word-card="${escapeAttr(key)}">
+      <div class="word-main">
+        <strong>${escapeHtml(word.en)}</strong>
+        <span>${escapeHtml(word.zh)}</span>
+        <p>${escapeHtml(word.example)}</p>
+      </div>
+      <div class="word-actions">
+        <button class="mini-icon" type="button" data-word-play="${escapeAttr(word.example)}" aria-label="播放 ${escapeAttr(word.example)}">
+          ${playIcon()}
+        </button>
+        <button class="compact-action" type="button" data-word-state-key="${escapeAttr(key)}" data-word-state="known" aria-pressed="${state === "known"}">
+          会了
+        </button>
+        <button class="compact-action" type="button" data-word-state-key="${escapeAttr(key)}" data-word-state="review" aria-pressed="${state === "review"}">
+          还不熟
+        </button>
+        <button class="favorite-line ${saved ? "saved" : ""}" type="button" data-word-favorite-en="${escapeAttr(word.example)}" data-word-favorite-zh="${escapeAttr(`${word.zh} · ${word.en}`)}" aria-label="${saved ? "取消收藏" : "收藏"} ${escapeAttr(word.example)}">
+          ${heartIcon()}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderLearningPanel() {
+  const content = currentLearningContent();
+  const words = content.words || [];
+  const knownCount = words.filter((word) => wordStates[wordKey(word)] === "known").length;
+  const reviewCount = words.filter((word) => wordStates[wordKey(word)] === "review").length;
+  const readingDone = isReadingDone(content);
+  const readingSaved = isFavorite(content.reading.favoriteLine);
+
+  learningKicker.textContent = content.kicker;
+  learningTitle.textContent = content.title;
+  learningGoal.textContent = content.goal;
+  wordProgressText.textContent = `${knownCount}/${words.length} 会了 · ${reviewCount} 个明天再见`;
+  wordCardList.innerHTML = words.map((word) => renderWordCard(word)).join("");
+  readingTitle.textContent = content.reading.title;
+  readingBody.textContent = content.reading.body;
+  readingPrompt.textContent = content.reading.prompt;
+  favoriteReadingBtn.textContent = readingSaved ? "已收藏" : "收藏一句";
+  markReadingBtn.innerHTML = readingDone ? `${checkIcon()} 今日已读完` : `${checkIcon()} 读完这一段`;
+}
+
 function renderApp() {
   formatToday();
   renderModeVisibility();
@@ -1258,6 +1557,7 @@ function renderApp() {
   if (currentMode === "adult") {
     renderProgress();
     renderAdultPractice();
+    renderLearningPanel();
     renderFavorites();
     renderReview();
     return;
@@ -1265,6 +1565,7 @@ function renderApp() {
   if (currentMode === "older" || currentMode === "younger") {
     renderProgress();
     renderGrowthPractice();
+    renderLearningPanel();
     renderFavorites();
     renderReview();
     return;
@@ -1633,6 +1934,66 @@ growthCheckBtn.addEventListener("click", () => {
   checkIns.push(entry);
   saveCheckIns();
   renderApp();
+});
+
+playWordSetBtn.addEventListener("click", () => {
+  const content = currentLearningContent();
+  const text = content.words.map((word) => `${word.en}. ${word.example}`).join(" ");
+  speak(text, playWordSetBtn);
+});
+
+wordCardList.addEventListener("click", (event) => {
+  const playButton = event.target.closest("[data-word-play]");
+  if (playButton) {
+    speak(playButton.dataset.wordPlay, playButton);
+    return;
+  }
+
+  const stateButton = event.target.closest("[data-word-state-key]");
+  if (stateButton) {
+    setWordState(stateButton.dataset.wordStateKey, stateButton.dataset.wordState);
+    renderLearningPanel();
+    return;
+  }
+
+  const favoriteButton = event.target.closest("[data-word-favorite-en]");
+  if (!favoriteButton) return;
+  toggleFavorite(
+    {
+      en: favoriteButton.dataset.wordFavoriteEn,
+      zh: favoriteButton.dataset.wordFavoriteZh
+    },
+    "今日词卡",
+    currentLearningContent().title
+  );
+});
+
+playReadingBtn.addEventListener("click", () => {
+  speak(currentLearningContent().reading.body, playReadingBtn);
+});
+
+favoriteReadingBtn.addEventListener("click", () => {
+  const content = currentLearningContent();
+  toggleFavorite(
+    {
+      en: content.reading.favoriteLine,
+      zh: content.reading.title
+    },
+    "小阅读",
+    content.title
+  );
+});
+
+markReadingBtn.addEventListener("click", () => {
+  const key = readingKey();
+  if (readingRecords.includes(key)) {
+    readingRecords = readingRecords.filter((item) => item !== key);
+  } else {
+    readingRecords.push(key);
+  }
+  readingRecords = readingRecords.slice(-100);
+  saveReadingRecords();
+  renderLearningPanel();
 });
 
 checkForm.addEventListener("submit", (event) => {

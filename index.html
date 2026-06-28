@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-title" content="家庭英语陪练" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="description" content="每天 5 分钟，把家庭真实场景变成孩子愿意开口的英语互动。" />
-    <title>家庭英语陪练 V1.3</title>
+    <title>家庭英语陪练 V1.4</title>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
     <link rel="icon" href="./assets/icon-192.png" />
@@ -161,6 +161,53 @@
             </svg>
             完成今日练习
           </button>
+        </section>
+
+        <section class="learning-panel" id="learningPanel" aria-labelledby="learningTitle">
+          <div class="learning-head">
+            <div>
+              <p class="section-kicker" id="learningKicker">今日词卡</p>
+              <h2 id="learningTitle">词卡和小阅读</h2>
+              <p id="learningGoal"></p>
+            </div>
+            <button class="compact-action" id="playWordSetBtn" type="button">播放词卡</button>
+          </div>
+
+          <div class="learning-grid">
+            <section class="learning-block" aria-labelledby="wordBlockTitle">
+              <div class="learning-block-head">
+                <div>
+                  <span class="learning-label" id="wordBlockTitle">今日词卡</span>
+                  <p id="wordProgressText">0/0 会了</p>
+                </div>
+              </div>
+              <div class="word-card-list" id="wordCardList"></div>
+            </section>
+
+            <section class="learning-block" aria-labelledby="readingTitle">
+              <div class="learning-block-head">
+                <div>
+                  <span class="learning-label">小阅读</span>
+                  <h3 id="readingTitle"></h3>
+                </div>
+              </div>
+              <p class="reading-body" id="readingBody"></p>
+              <div class="reading-question">
+                <span>读后说一句</span>
+                <p id="readingPrompt"></p>
+              </div>
+              <div class="reading-actions">
+                <button class="compact-action" id="playReadingBtn" type="button">播放短文</button>
+                <button class="compact-action" id="favoriteReadingBtn" type="button">收藏一句</button>
+                <button class="primary-action inline" id="markReadingBtn" type="button">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5"></path>
+                  </svg>
+                  读完这一段
+                </button>
+              </div>
+            </section>
+          </div>
         </section>
       </section>
 
