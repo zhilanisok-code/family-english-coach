@@ -205,6 +205,125 @@ const groupConfig = [
   ["youngerChildResponses", "3 岁回应", "单词或短短语就够"]
 ];
 
+const adultPracticeScenes = [
+  {
+    id: "adult_family",
+    label: "家庭陪伴",
+    short: "家里自然说",
+    goal: "把照顾孩子、提醒动作、表达感受这些日常话说顺。",
+    focusLine: "Let's get ready for dinner.",
+    prompts: [
+      { zh: "我们准备吃饭吧。", en: "Let's get ready for dinner." },
+      { zh: "先洗手，然后我们一起吃饭。", en: "Wash your hands first, then we can eat together." },
+      { zh: "你可以慢慢说，不用着急。", en: "You can say it slowly. No rush." }
+    ],
+    drills: [
+      {
+        zh: "我们准备吃饭吧。",
+        en: "Let's get ready for dinner.",
+        pattern: "Let's get ready for + 事情。"
+      },
+      {
+        zh: "先洗手，然后我们一起吃饭。",
+        en: "Wash your hands first, then we can eat together.",
+        pattern: "first, then 用来表达先后顺序。"
+      },
+      {
+        zh: "你可以慢慢说，不用着急。",
+        en: "You can say it slowly. No rush.",
+        pattern: "适合孩子卡住时降低压力。"
+      }
+    ]
+  },
+  {
+    id: "adult_project",
+    label: "项目会议",
+    short: "进度和风险",
+    goal: "练会用英文同步项目进度、风险和下一步安排。",
+    focusLine: "The biggest risk right now is the acceptance timeline.",
+    prompts: [
+      { zh: "这个项目现在最大的风险是验收时间。", en: "The biggest risk right now is the acceptance timeline." },
+      { zh: "我们需要先确认负责人和截止时间。", en: "We need to confirm the owner and the deadline first." },
+      { zh: "我会在周五前同步下一步安排。", en: "I will share the next steps by Friday." }
+    ],
+    drills: [
+      {
+        zh: "这个项目现在最大的风险是验收时间。",
+        en: "The biggest risk right now is the acceptance timeline.",
+        pattern: "The biggest risk right now is + 风险点。"
+      },
+      {
+        zh: "我们需要先确认负责人和截止时间。",
+        en: "We need to confirm the owner and the deadline first.",
+        pattern: "confirm the owner and the deadline 是管理沟通常用表达。"
+      },
+      {
+        zh: "我会在周五前同步下一步安排。",
+        en: "I will share the next steps by Friday.",
+        pattern: "I will + 动作 + by + 时间。"
+      }
+    ]
+  },
+  {
+    id: "adult_people",
+    label: "人员沟通",
+    short: "招聘和协同",
+    goal: "练习人员安排、招聘需求、跨部门沟通里的英文表达。",
+    focusLine: "We need to close this hiring gap as soon as possible.",
+    prompts: [
+      { zh: "我们需要尽快补上这个人力缺口。", en: "We need to close this hiring gap as soon as possible." },
+      { zh: "这个岗位更需要沟通能力和推进能力。", en: "This role needs strong communication and follow-through skills." },
+      { zh: "我想先对齐优先级，再安排下一步。", en: "I want to align on the priorities first, then plan the next steps." }
+    ],
+    drills: [
+      {
+        zh: "我们需要尽快补上这个人力缺口。",
+        en: "We need to close this hiring gap as soon as possible.",
+        pattern: "close this hiring gap 比 simply hire 更像管理表达。"
+      },
+      {
+        zh: "这个岗位更需要沟通能力和推进能力。",
+        en: "This role needs strong communication and follow-through skills.",
+        pattern: "follow-through skills 表示能把事情推进到底。"
+      },
+      {
+        zh: "我想先对齐优先级，再安排下一步。",
+        en: "I want to align on the priorities first, then plan the next steps.",
+        pattern: "align on the priorities 是会议里很常用的说法。"
+      }
+    ]
+  },
+  {
+    id: "adult_travel",
+    label: "出差接待",
+    short: "路上和会面",
+    goal: "覆盖出差、接待客户、简单寒暄和安排确认。",
+    focusLine: "Thank you for making time to meet with us.",
+    prompts: [
+      { zh: "谢谢你抽时间和我们见面。", en: "Thank you for making time to meet with us." },
+      { zh: "我先简单介绍一下今天的安排。", en: "Let me briefly walk you through today's agenda." },
+      { zh: "如果时间合适，我们下午再继续讨论。", en: "If the timing works, we can continue the discussion this afternoon." }
+    ],
+    drills: [
+      {
+        zh: "谢谢你抽时间和我们见面。",
+        en: "Thank you for making time to meet with us.",
+        pattern: "making time 比 taking time 更自然、礼貌。"
+      },
+      {
+        zh: "我先简单介绍一下今天的安排。",
+        en: "Let me briefly walk you through today's agenda.",
+        pattern: "walk you through 表示带对方过一遍。"
+      },
+      {
+        zh: "如果时间合适，我们下午再继续讨论。",
+        en: "If the timing works, we can continue the discussion this afternoon.",
+        pattern: "If the timing works 是温和确认时间的表达。"
+      }
+    ]
+  }
+];
+
 const scenePresets = [
   {
     keys: ["医院", "看病", "医生", "发烧", "感冒"],
@@ -280,16 +399,31 @@ if (storedGeneratedScene) {
 }
 
 let activeSceneId = storedGeneratedScene ? storedGeneratedScene.id : "dinner";
+let activeAdultSceneId = localStorage.getItem("familyEnglishAdultScene") || adultPracticeScenes[0].id;
+let currentMode = localStorage.getItem("familyEnglishMode") || "family";
 let activeCoachIndex = 0;
 let checkIns = loadCheckIns();
 let favoriteLines = loadFavorites();
+let adultReadLines = loadAdultReadLines();
 let availableEnglishVoices = [];
 let selectedVoiceURI = localStorage.getItem("familyEnglishVoiceURI") || "";
 let selectedSpeed = localStorage.getItem("familyEnglishSpeed") || "slow";
 let olderLevel = localStorage.getItem("familyEnglishOlderLevel") || "standard";
 let youngerLevel = localStorage.getItem("familyEnglishYoungerLevel") || "word";
 let generationVariant = Number(localStorage.getItem("familyEnglishGenerationVariant") || "0");
+let adultAnswerVisible = false;
 
+if (!["family", "adult"].includes(currentMode)) {
+  currentMode = "family";
+}
+
+if (!adultPracticeScenes.some((scene) => scene.id === activeAdultSceneId)) {
+  activeAdultSceneId = adultPracticeScenes[0].id;
+}
+
+const modeSwitch = document.querySelector("#modeSwitch");
+const familyModeViews = document.querySelectorAll(".family-mode-view");
+const adultModeViews = document.querySelectorAll(".adult-mode-view");
 const sceneTabs = document.querySelector("#sceneTabs");
 const talkMenu = document.querySelector("#talkMenu");
 const sceneTitle = document.querySelector("#sceneTitle");
@@ -314,6 +448,16 @@ const youngerLevelControls = document.querySelector("#youngerLevelControls");
 const favoritesList = document.querySelector("#favoritesList");
 const clearFavoritesBtn = document.querySelector("#clearFavoritesBtn");
 const reviewSummary = document.querySelector("#reviewSummary");
+const reviewTitle = document.querySelector("#reviewTitle");
+const adultTabs = document.querySelector("#adultTabs");
+const adultPracticeTitle = document.querySelector("#adultPracticeTitle");
+const adultPracticeGoal = document.querySelector("#adultPracticeGoal");
+const adultPromptZh = document.querySelector("#adultPromptZh");
+const adultPromptAnswer = document.querySelector("#adultPromptAnswer");
+const showAdultAnswerBtn = document.querySelector("#showAdultAnswerBtn");
+const adultDrillList = document.querySelector("#adultDrillList");
+const adultCheckBtn = document.querySelector("#adultCheckBtn");
+const playAdultFocusBtn = document.querySelector("#playAdultFocusBtn");
 
 function loadCheckIns() {
   try {
@@ -337,6 +481,18 @@ function loadFavorites() {
 
 function saveFavorites() {
   localStorage.setItem("familyEnglishFavorites", JSON.stringify(favoriteLines));
+}
+
+function loadAdultReadLines() {
+  try {
+    return JSON.parse(localStorage.getItem("familyEnglishAdultReadLines") || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function saveAdultReadLines() {
+  localStorage.setItem("familyEnglishAdultReadLines", JSON.stringify(adultReadLines));
 }
 
 function loadGeneratedScene() {
@@ -364,11 +520,41 @@ function formatToday() {
     day: "numeric",
     weekday: "short"
   });
-  todayText.textContent = `${formatter.format(new Date())} · 今日 5 分钟家庭英语`;
+  const modeLabel = currentMode === "adult" ? "今日 5 分钟自己开口" : "今日 5 分钟家庭英语";
+  todayText.textContent = `${formatter.format(new Date())} · ${modeLabel}`;
 }
 
 function currentScene() {
   return scenes.find((scene) => scene.id === activeSceneId) || scenes[0];
+}
+
+function currentAdultScene() {
+  return adultPracticeScenes.find((scene) => scene.id === activeAdultSceneId) || adultPracticeScenes[0];
+}
+
+function entryMode(item) {
+  return item.mode || "family";
+}
+
+function currentProgressId() {
+  return currentMode === "adult" ? activeAdultSceneId : activeSceneId;
+}
+
+function todayPrompt(scene) {
+  const day = new Date().getDate();
+  return scene.prompts[day % scene.prompts.length];
+}
+
+function adultReadKey(sceneId, text) {
+  return `${getTodayKey()}::${sceneId}::${text}`;
+}
+
+function isAdultLineRead(sceneId, text) {
+  return adultReadLines.includes(adultReadKey(sceneId, text));
+}
+
+function adultReadCount(scene) {
+  return scene.drills.filter((line) => isAdultLineRead(scene.id, line.en)).length;
 }
 
 function findPreset(input) {
@@ -471,7 +657,7 @@ function setGeneratedScene(scene) {
   saveGeneratedScene(scene);
   activeSceneId = scene.id;
   activeCoachIndex = 0;
-  renderTask();
+  renderApp();
 }
 
 function getLinesForGroup(scene, key) {
@@ -510,10 +696,11 @@ function renderSceneTabs() {
 
 function renderProgress() {
   const today = getTodayKey();
+  const activeId = currentProgressId();
   const recentDays = Array.from({ length: 7 }, (_, index) => {
     const offset = index - 6;
     const key = getTodayKey(offset);
-    const done = checkIns.some((item) => item.date === key && item.completed);
+    const done = checkIns.some((item) => item.date === key && item.completed && entryMode(item) === currentMode);
     return { key, done, today: key === today };
   });
 
@@ -534,9 +721,16 @@ function renderProgress() {
   const doneCount = recentDays.filter((day) => day.done).length;
   streakCount.textContent = `${doneCount}/7`;
 
-  const todayDone = checkIns.some((item) => item.date === today && item.sceneId === activeSceneId && item.completed);
+  const todayDone = checkIns.some(
+    (item) => item.date === today && item.sceneId === activeId && entryMode(item) === currentMode && item.completed
+  );
   completionState.textContent = todayDone ? "已完成" : "未完成";
   completionState.style.color = todayDone ? "var(--green-dark)" : "var(--coral)";
+  if (adultCheckBtn) {
+    adultCheckBtn.innerHTML = todayDone
+      ? `${checkIcon()} 今日口语已打卡`
+      : `${checkIcon()} 完成今日口语打卡`;
+  }
 }
 
 function renderLevelControls() {
@@ -579,12 +773,41 @@ function renderFavorites() {
 
 function renderReview() {
   const recentKeys = Array.from({ length: 7 }, (_, index) => getTodayKey(index - 6));
-  const recent = checkIns.filter((item) => recentKeys.includes(item.date) && item.completed);
+  const recent = checkIns.filter((item) => recentKeys.includes(item.date) && item.completed && entryMode(item) === currentMode);
   const uniqueDays = new Set(recent.map((item) => item.date));
-  const spokenCount = recent.filter((item) => item.olderChildMood === "said_sentence" || item.olderChildMood === "said_keyword").length;
-  const imitatedCount = recent.filter((item) => item.youngerChildMood === "imitated").length;
   const latest = recent[recent.length - 1];
 
+  if (currentMode === "adult") {
+    const readTotal = recent.reduce((sum, item) => sum + Number(item.adultReadCount || 0), 0);
+    const adultFavoriteCount = favoriteLines.filter((line) => line.groupTitle === "家长口语").length;
+    reviewTitle.textContent = "口语复盘";
+    reviewSummary.innerHTML = `
+      <div class="review-grid">
+        <div class="review-metric">
+          <strong>${uniqueDays.size}</strong>
+          <span>练习天数</span>
+        </div>
+        <div class="review-metric">
+          <strong>${readTotal}</strong>
+          <span>跟读句数</span>
+        </div>
+        <div class="review-metric">
+          <strong>${adultFavoriteCount}</strong>
+          <span>收藏句子</span>
+        </div>
+      </div>
+      <p class="review-note">${
+        latest
+          ? `最近一次完成：${escapeHtml(latest.sceneLabel || latest.sceneId)}。建议明天复用同一类场景，再换关键词说一遍。`
+          : "本周还没有自己的口语打卡。先完成一次 3 句跟读，复盘会自动更新。"
+      }</p>
+    `;
+    return;
+  }
+
+  const spokenCount = recent.filter((item) => item.olderChildMood === "said_sentence" || item.olderChildMood === "said_keyword").length;
+  const imitatedCount = recent.filter((item) => item.youngerChildMood === "imitated").length;
+  reviewTitle.textContent = "7天复盘";
   reviewSummary.innerHTML = `
     <div class="review-grid">
       <div class="review-metric">
@@ -624,12 +847,19 @@ function heartIcon() {
   `;
 }
 
+function checkIcon() {
+  return `
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20 6 9 17l-5-5"></path>
+    </svg>
+  `;
+}
+
 function isFavorite(en) {
   return favoriteLines.some((line) => line.en === en);
 }
 
-function toggleFavorite(line, groupTitle) {
-  const scene = currentScene();
+function toggleFavorite(line, groupTitle, sceneLabel = currentScene().label) {
   const exists = isFavorite(line.en);
   if (exists) {
     favoriteLines = favoriteLines.filter((item) => item.en !== line.en);
@@ -638,13 +868,13 @@ function toggleFavorite(line, groupTitle) {
       en: line.en,
       zh: line.zh,
       groupTitle,
-      sceneLabel: scene.label,
+      sceneLabel,
       savedAt: new Date().toISOString()
     });
   }
   favoriteLines = favoriteLines.slice(0, 30);
   saveFavorites();
-  renderTask();
+  renderApp();
 }
 
 function renderLine(line, groupKey, index) {
@@ -718,6 +948,84 @@ function renderTask() {
   renderCoach();
   renderFavorites();
   renderReview();
+}
+
+function renderModeVisibility() {
+  modeSwitch.querySelectorAll("[data-mode]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.mode === currentMode));
+  });
+  familyModeViews.forEach((element) => {
+    element.hidden = currentMode !== "family";
+  });
+  adultModeViews.forEach((element) => {
+    element.hidden = currentMode !== "adult";
+  });
+}
+
+function renderAdultTabs() {
+  adultTabs.innerHTML = adultPracticeScenes
+    .map(
+      (scene) => `
+        <button class="adult-tab" type="button" data-adult-scene="${scene.id}" aria-selected="${scene.id === activeAdultSceneId}">
+          <strong>${escapeHtml(scene.label)}</strong>
+          <span>${escapeHtml(scene.short)}</span>
+        </button>
+      `
+    )
+    .join("");
+}
+
+function renderAdultDrill(line, scene) {
+  const saved = isFavorite(line.en);
+  const read = isAdultLineRead(scene.id, line.en);
+  return `
+    <div class="adult-drill">
+      <button class="play-line" type="button" data-adult-play="${escapeAttr(line.en)}" aria-label="播放 ${escapeAttr(line.en)}">
+        ${playIcon()}
+      </button>
+      <div>
+        <p class="adult-drill-meta">先看中文，再开口说英文</p>
+        <p class="adult-zh">${escapeHtml(line.zh)}</p>
+        <p class="english">${escapeHtml(line.en)}</p>
+        <p class="adult-pattern">${escapeHtml(line.pattern)}</p>
+      </div>
+      <div class="adult-actions">
+        <button class="favorite-line ${saved ? "saved" : ""}" type="button" data-adult-favorite-en="${escapeAttr(line.en)}" data-adult-favorite-zh="${escapeAttr(line.zh)}" aria-label="${saved ? "取消收藏" : "收藏"} ${escapeAttr(line.en)}">
+          ${heartIcon()}
+        </button>
+        <button class="compact-action" type="button" data-adult-read="${escapeAttr(line.en)}" aria-pressed="${read}">
+          ${read ? "已跟读" : "跟读"}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderAdultPractice() {
+  const scene = currentAdultScene();
+  const prompt = todayPrompt(scene);
+  adultPracticeTitle.textContent = scene.label;
+  adultPracticeGoal.textContent = scene.goal;
+  adultPromptZh.textContent = prompt.zh;
+  adultPromptAnswer.textContent = prompt.en;
+  adultPromptAnswer.hidden = !adultAnswerVisible;
+  showAdultAnswerBtn.textContent = adultAnswerVisible ? "隐藏参考" : "看参考";
+  renderAdultTabs();
+  adultDrillList.innerHTML = scene.drills.map((line) => renderAdultDrill(line, scene)).join("");
+}
+
+function renderApp() {
+  formatToday();
+  renderModeVisibility();
+  renderSpeedControls();
+  if (currentMode === "adult") {
+    renderProgress();
+    renderAdultPractice();
+    renderFavorites();
+    renderReview();
+    return;
+  }
+  renderTask();
 }
 
 function voiceScore(voice) {
@@ -838,12 +1146,21 @@ function escapeHtml(value) {
     .replace(/>/g, "&gt;");
 }
 
+modeSwitch.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-mode]");
+  if (!button) return;
+  currentMode = button.dataset.mode;
+  localStorage.setItem("familyEnglishMode", currentMode);
+  adultAnswerVisible = false;
+  renderApp();
+});
+
 sceneTabs.addEventListener("click", (event) => {
   const button = event.target.closest("[data-scene]");
   if (!button) return;
   activeSceneId = button.dataset.scene;
   activeCoachIndex = 0;
-  renderTask();
+  renderApp();
 });
 
 talkMenu.addEventListener("click", (event) => {
@@ -920,7 +1237,7 @@ olderLevelControls.addEventListener("click", (event) => {
   if (!button) return;
   olderLevel = button.dataset.olderLevel;
   localStorage.setItem("familyEnglishOlderLevel", olderLevel);
-  renderTask();
+  renderApp();
 });
 
 youngerLevelControls.addEventListener("click", (event) => {
@@ -928,7 +1245,7 @@ youngerLevelControls.addEventListener("click", (event) => {
   if (!button) return;
   youngerLevel = button.dataset.youngerLevel;
   localStorage.setItem("familyEnglishYoungerLevel", youngerLevel);
-  renderTask();
+  renderApp();
 });
 
 favoritesList.addEventListener("click", (event) => {
@@ -936,7 +1253,7 @@ favoritesList.addEventListener("click", (event) => {
   if (removeButton) {
     favoriteLines = favoriteLines.filter((line) => line.en !== removeButton.dataset.removeFavorite);
     saveFavorites();
-    renderTask();
+    renderApp();
     return;
   }
 
@@ -948,11 +1265,81 @@ favoritesList.addEventListener("click", (event) => {
 clearFavoritesBtn.addEventListener("click", () => {
   favoriteLines = [];
   saveFavorites();
-  renderTask();
+  renderApp();
 });
 
 playSceneBtn.addEventListener("click", () => {
   speak(currentScene().focusLine, playSceneBtn);
+});
+
+adultTabs.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-adult-scene]");
+  if (!button) return;
+  activeAdultSceneId = button.dataset.adultScene;
+  localStorage.setItem("familyEnglishAdultScene", activeAdultSceneId);
+  adultAnswerVisible = false;
+  renderApp();
+});
+
+showAdultAnswerBtn.addEventListener("click", () => {
+  adultAnswerVisible = !adultAnswerVisible;
+  renderAdultPractice();
+});
+
+adultDrillList.addEventListener("click", (event) => {
+  const playButton = event.target.closest("[data-adult-play]");
+  if (playButton) {
+    speak(playButton.dataset.adultPlay, playButton);
+    return;
+  }
+
+  const favoriteButton = event.target.closest("[data-adult-favorite-en]");
+  if (favoriteButton) {
+    toggleFavorite(
+      {
+        en: favoriteButton.dataset.adultFavoriteEn,
+        zh: favoriteButton.dataset.adultFavoriteZh
+      },
+      "家长口语",
+      currentAdultScene().label
+    );
+    return;
+  }
+
+  const readButton = event.target.closest("[data-adult-read]");
+  if (!readButton) return;
+  const key = adultReadKey(activeAdultSceneId, readButton.dataset.adultRead);
+  if (adultReadLines.includes(key)) {
+    adultReadLines = adultReadLines.filter((item) => item !== key);
+  } else {
+    adultReadLines.push(key);
+  }
+  adultReadLines = adultReadLines.slice(-80);
+  saveAdultReadLines();
+  renderAdultPractice();
+});
+
+playAdultFocusBtn.addEventListener("click", () => {
+  speak(currentAdultScene().focusLine, playAdultFocusBtn);
+});
+
+adultCheckBtn.addEventListener("click", () => {
+  const today = getTodayKey();
+  const scene = currentAdultScene();
+  const entry = {
+    date: today,
+    sceneId: scene.id,
+    mode: "adult",
+    completed: true,
+    sceneLabel: scene.label,
+    adultReadCount: adultReadCount(scene),
+    adultPrompt: todayPrompt(scene).zh
+  };
+
+  checkIns = checkIns.filter((item) => !(item.date === today && item.sceneId === scene.id && entryMode(item) === "adult"));
+  checkIns.push(entry);
+  saveCheckIns();
+  renderApp();
 });
 
 checkForm.addEventListener("submit", (event) => {
@@ -984,7 +1371,7 @@ if ("speechSynthesis" in window) {
   window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
   window.setTimeout(loadVoices, 300);
 }
-renderTask();
+renderApp();
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
