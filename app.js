@@ -985,6 +985,20 @@ function latestPronunciationRecord(text) {
   return pronunciationRecords.find((record) => record.key === key) || null;
 }
 
+function isActivePronunciation(text) {
+  return (
+    activePronunciationSession &&
+    !activePronunciationSession.finished &&
+    pronunciationKey(activePronunciationSession.text) === pronunciationKey(text)
+  );
+}
+
+function scrollPronunciationPanelIntoView() {
+  window.requestAnimationFrame(() => {
+    pronunciationPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+}
+
 function normalizeSpeechText(text) {
   return String(text)
     .toLowerCase()
@@ -1081,7 +1095,9 @@ async function startPronunciation(text, label = "跟读", source = "line") {
     timer: null,
     stream: null
   };
+  renderApp();
   renderPronunciationPanel({ status: "recording", targetText: text, label });
+  scrollPronunciationPanelIntoView();
 
   let stream = null;
   if (navigator.mediaDevices?.getUserMedia && "MediaRecorder" in window) {
@@ -1716,6 +1732,7 @@ function renderAdultDrill(line, scene) {
   const saved = isFavorite(line.en);
   const read = isAdultLineRead(scene.id, line.en);
   const pronunciation = latestPronunciationRecord(line.en);
+  const recording = isActivePronunciation(line.en);
   return `
     <div class="adult-drill">
       <button class="play-line" type="button" data-adult-play="${escapeAttr(line.en)}" aria-label="播放 ${escapeAttr(line.en)}">
@@ -1731,8 +1748,8 @@ function renderAdultDrill(line, scene) {
         <button class="favorite-line ${saved ? "saved" : ""}" type="button" data-adult-favorite-en="${escapeAttr(line.en)}" data-adult-favorite-zh="${escapeAttr(line.zh)}" aria-label="${saved ? "取消收藏" : "收藏"} ${escapeAttr(line.en)}">
           ${heartIcon()}
         </button>
-        <button class="compact-action" type="button" data-adult-read="${escapeAttr(line.en)}" data-pronunciation-label="${escapeAttr(line.zh)}" aria-pressed="${read}">
-          ${pronunciation?.score ? `${pronunciation.score}分` : read ? "已跟读" : "跟读"}
+        <button class="compact-action ${recording ? "recording" : ""}" type="button" data-adult-read="${escapeAttr(line.en)}" data-pronunciation-label="${escapeAttr(line.zh)}" aria-pressed="${read}">
+          ${recording ? "录音中" : pronunciation?.score ? `${pronunciation.score}分` : read ? "已跟读" : "跟读"}
         </button>
       </div>
     </div>
@@ -1781,6 +1798,7 @@ function renderGrowthPractice() {
   renderGrowthTabs();
 
   const saved = isFavorite(module.focusLine);
+  const recording = isActivePronunciation(module.focusLine);
   growthCard.innerHTML = `
     <section class="growth-section primary">
       <span class="growth-card-label">今天小任务</span>
@@ -1793,7 +1811,7 @@ function renderGrowthPractice() {
       <p>${escapeHtml(module.task)}</p>
       <div class="growth-actions">
         <button class="compact-action" type="button" data-growth-play="${escapeAttr(module.focusLine)}">播放重点句</button>
-        <button class="compact-action" type="button" data-growth-pronounce="${escapeAttr(module.focusLine)}" data-pronunciation-label="${escapeAttr(module.zh)}">跟读</button>
+        <button class="compact-action ${recording ? "recording" : ""}" type="button" data-growth-pronounce="${escapeAttr(module.focusLine)}" data-pronunciation-label="${escapeAttr(module.zh)}">${recording ? "录音中" : "跟读"}</button>
         <button class="compact-action" type="button" data-growth-favorite-en="${escapeAttr(module.focusLine)}" data-growth-favorite-zh="${escapeAttr(module.zh)}">
           ${saved ? "已收藏" : "收藏"}
         </button>
@@ -1814,6 +1832,7 @@ function renderWordCard(word) {
   const state = wordStates[key] || "";
   const saved = isFavorite(word.example);
   const pronunciation = latestPronunciationRecord(word.example);
+  const recording = isActivePronunciation(word.example);
   return `
     <div class="word-card ${state}" data-word-card="${escapeAttr(key)}">
       <div class="word-main">
@@ -1825,8 +1844,8 @@ function renderWordCard(word) {
         <button class="mini-icon" type="button" data-word-play="${escapeAttr(word.example)}" aria-label="播放 ${escapeAttr(word.example)}">
           ${playIcon()}
         </button>
-        <button class="compact-action" type="button" data-word-pronounce="${escapeAttr(word.example)}" data-pronunciation-label="${escapeAttr(word.zh)}">
-          ${pronunciation?.score ? `${pronunciation.score}分` : "跟读"}
+        <button class="compact-action ${recording ? "recording" : ""}" type="button" data-word-pronounce="${escapeAttr(word.example)}" data-pronunciation-label="${escapeAttr(word.zh)}">
+          ${recording ? "录音中" : pronunciation?.score ? `${pronunciation.score}分` : "跟读"}
         </button>
         <button class="compact-action" type="button" data-word-state-key="${escapeAttr(key)}" data-word-state="known" aria-pressed="${state === "known"}">
           会了
@@ -1860,7 +1879,11 @@ function renderLearningPanel() {
   readingPrompt.textContent = content.reading.prompt;
   favoriteReadingBtn.textContent = readingSaved ? "已收藏" : "收藏一句";
   const readingPronunciation = latestPronunciationRecord(content.reading.favoriteLine);
-  readPronunciationBtn.textContent = readingPronunciation?.score
+  const readingRecording = isActivePronunciation(content.reading.favoriteLine);
+  readPronunciationBtn.classList.toggle("recording", Boolean(readingRecording));
+  readPronunciationBtn.textContent = readingRecording
+    ? "录音中"
+    : readingPronunciation?.score
     ? `${readingPronunciation.score}分`
     : "跟读一句";
   markReadingBtn.innerHTML = readingDone ? `${checkIcon()} 今日已读完` : `${checkIcon()} 读完这一段`;

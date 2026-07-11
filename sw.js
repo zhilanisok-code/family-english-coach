@@ -1,9 +1,9 @@
-const CACHE_NAME = "family-english-coach-v1-5";
+const CACHE_NAME = "family-english-coach-v1-5-1";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./app.js",
+  "./styles.css?v=1.5.1",
+  "./app.js?v=1.5.1",
   "./manifest.webmanifest",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
@@ -31,17 +31,23 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
+  const request = event.request;
+  const shouldPreferNetwork =
+    request.mode === "navigate" || ["document", "script", "style"].includes(request.destination);
 
-      return fetch(event.request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          return response;
-        })
-        .catch(() => caches.match("./index.html"));
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      const fetchAndCache = fetch(request).then((response) => {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        return response;
+      });
+
+      if (shouldPreferNetwork) {
+        return fetchAndCache.catch(() => cached || caches.match("./index.html"));
+      }
+
+      return cached || fetchAndCache.catch(() => caches.match("./index.html"));
     })
   );
 });
