@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-title" content="家庭英语陪练" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="description" content="每天 5 分钟，把家庭真实场景变成孩子愿意开口的英语互动。" />
-    <title>家庭英语陪练 V1.4</title>
+    <title>家庭英语陪练 V1.5</title>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
     <link rel="icon" href="./assets/icon-192.png" />
@@ -198,6 +198,7 @@
               </div>
               <div class="reading-actions">
                 <button class="compact-action" id="playReadingBtn" type="button">播放短文</button>
+                <button class="compact-action" id="readPronunciationBtn" type="button">跟读一句</button>
                 <button class="compact-action" id="favoriteReadingBtn" type="button">收藏一句</button>
                 <button class="primary-action inline" id="markReadingBtn" type="button">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -208,6 +209,25 @@
               </div>
             </section>
           </div>
+
+          <section class="pronunciation-panel" id="pronunciationPanel" aria-labelledby="pronunciationTitle">
+            <div class="pronunciation-head">
+              <div>
+                <span class="learning-label">跟读测评</span>
+                <h3 id="pronunciationTitle">点任意“跟读”开始录音</h3>
+              </div>
+              <span class="score-pill" id="pronunciationScore">未开始</span>
+            </div>
+            <p class="pronunciation-target" id="pronunciationTarget">先播放原句，再点跟读。系统会根据识别到的文本做粗略评分。</p>
+            <div class="pronunciation-result" id="pronunciationResult">
+              <p>当前是轻量评分：重点看是否读完整、关键词是否命中。专业发音准确度后续再接语音评测服务。</p>
+            </div>
+            <div class="pronunciation-actions">
+              <button class="compact-action" id="playPronunciationTargetBtn" type="button">播放原句</button>
+              <button class="compact-action" id="stopPronunciationBtn" type="button" hidden>停止录音</button>
+              <button class="compact-action" id="playRecordingBtn" type="button" hidden>播放我的录音</button>
+            </div>
+          </section>
         </section>
       </section>
 

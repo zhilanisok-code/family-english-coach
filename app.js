@@ -670,6 +670,7 @@ let favoriteLines = loadFavorites();
 let adultReadLines = loadAdultReadLines();
 let wordStates = loadWordStates();
 let readingRecords = loadReadingRecords();
+let pronunciationRecords = loadPronunciationRecords();
 let availableEnglishVoices = [];
 let selectedVoiceURI = localStorage.getItem("familyEnglishVoiceURI") || "";
 let selectedSpeed = localStorage.getItem("familyEnglishSpeed") || "slow";
@@ -677,6 +678,12 @@ let olderLevel = localStorage.getItem("familyEnglishOlderLevel") || "standard";
 let youngerLevel = localStorage.getItem("familyEnglishYoungerLevel") || "word";
 let generationVariant = Number(localStorage.getItem("familyEnglishGenerationVariant") || "0");
 let adultAnswerVisible = false;
+let activePronunciationTarget = null;
+let activeRecognition = null;
+let activeMediaRecorder = null;
+let activeAudioChunks = [];
+let activeRecordingUrl = "";
+let activePronunciationSession = null;
 
 if (olderLevel === "pet") {
   olderLevel = "advanced";
@@ -746,8 +753,17 @@ const readingTitle = document.querySelector("#readingTitle");
 const readingBody = document.querySelector("#readingBody");
 const readingPrompt = document.querySelector("#readingPrompt");
 const playReadingBtn = document.querySelector("#playReadingBtn");
+const readPronunciationBtn = document.querySelector("#readPronunciationBtn");
 const favoriteReadingBtn = document.querySelector("#favoriteReadingBtn");
 const markReadingBtn = document.querySelector("#markReadingBtn");
+const pronunciationPanel = document.querySelector("#pronunciationPanel");
+const pronunciationTitle = document.querySelector("#pronunciationTitle");
+const pronunciationScore = document.querySelector("#pronunciationScore");
+const pronunciationTarget = document.querySelector("#pronunciationTarget");
+const pronunciationResult = document.querySelector("#pronunciationResult");
+const playPronunciationTargetBtn = document.querySelector("#playPronunciationTargetBtn");
+const stopPronunciationBtn = document.querySelector("#stopPronunciationBtn");
+const playRecordingBtn = document.querySelector("#playRecordingBtn");
 
 function loadCheckIns() {
   try {
@@ -808,6 +824,18 @@ function loadReadingRecords() {
 
 function saveReadingRecords() {
   localStorage.setItem("familyEnglishReadingRecords", JSON.stringify(readingRecords));
+}
+
+function loadPronunciationRecords() {
+  try {
+    return JSON.parse(localStorage.getItem("familyEnglishPronunciationRecords") || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function savePronunciationRecords() {
+  localStorage.setItem("familyEnglishPronunciationRecords", JSON.stringify(pronunciationRecords));
 }
 
 function loadGeneratedScene() {
@@ -946,6 +974,284 @@ function readingKey(content = currentLearningContent()) {
 
 function isReadingDone(content = currentLearningContent()) {
   return readingRecords.includes(readingKey(content));
+}
+
+function pronunciationKey(text) {
+  return `${currentMode}::${normalizeSpeechText(text)}`;
+}
+
+function latestPronunciationRecord(text) {
+  const key = pronunciationKey(text);
+  return pronunciationRecords.find((record) => record.key === key) || null;
+}
+
+function normalizeSpeechText(text) {
+  return String(text)
+    .toLowerCase()
+    .replace(/['']/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function speechTokens(text) {
+  return normalizeSpeechText(text).split(" ").filter(Boolean);
+}
+
+function scorePronunciation(expectedText, spokenText) {
+  const expectedTokens = speechTokens(expectedText);
+  const spokenTokens = speechTokens(spokenText);
+  if (!expectedTokens.length || !spokenTokens.length) {
+    return {
+      score: 0,
+      matchedCount: 0,
+      expectedCount: expectedTokens.length,
+      missing: expectedTokens.slice(0, 6),
+      feedback: "没有识别到有效英文。可以靠近手机，再读一遍。",
+      transcript: spokenText || ""
+    };
+  }
+
+  const spokenPool = [...spokenTokens];
+  let matchedCount = 0;
+  const missing = [];
+
+  expectedTokens.forEach((token) => {
+    const index = spokenPool.indexOf(token);
+    if (index >= 0) {
+      matchedCount += 1;
+      spokenPool.splice(index, 1);
+    } else if (token.length > 2 && !missing.includes(token)) {
+      missing.push(token);
+    }
+  });
+
+  const matchRate = matchedCount / expectedTokens.length;
+  const lengthRatio = Math.min(spokenTokens.length, expectedTokens.length) / Math.max(spokenTokens.length, expectedTokens.length);
+  const rawScore = Math.round(matchRate * 82 + lengthRatio * 18);
+  const score = Math.max(15, Math.min(100, rawScore));
+
+  let feedback = "先保证读完整，再慢慢追求自然。";
+  if (score >= 90) {
+    feedback = "读得很完整，可以继续练语速和自然连读。";
+  } else if (score >= 75) {
+    feedback = "整体不错，漏掉或读轻的词可以再补一遍。";
+  } else if (score >= 55) {
+    feedback = "关键词有命中，但完整度还不够，建议慢速跟读一次。";
+  } else {
+    feedback = "识别到的内容较少，建议先听原句，再分成两段读。";
+  }
+
+  return {
+    score,
+    matchedCount,
+    expectedCount: expectedTokens.length,
+    missing: missing.slice(0, 6),
+    feedback,
+    transcript: spokenText || ""
+  };
+}
+
+function speechRecognitionConstructor() {
+  return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+}
+
+async function startPronunciation(text, label = "跟读", source = "line") {
+  if (!text) return;
+
+  stopActivePronunciation({ finalize: false });
+  window.speechSynthesis?.cancel();
+  if (activeRecordingUrl) {
+    URL.revokeObjectURL(activeRecordingUrl);
+    activeRecordingUrl = "";
+  }
+
+  const sessionId = Date.now();
+  activePronunciationTarget = { text, label, source };
+  activePronunciationSession = {
+    id: sessionId,
+    text,
+    label,
+    source,
+    transcript: "",
+    recognitionSupported: Boolean(speechRecognitionConstructor()),
+    recorderSupported: "MediaRecorder" in window,
+    stopping: false,
+    finished: false,
+    timer: null,
+    stream: null
+  };
+  renderPronunciationPanel({ status: "recording", targetText: text, label });
+
+  let stream = null;
+  if (navigator.mediaDevices?.getUserMedia && "MediaRecorder" in window) {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (activePronunciationSession?.id !== sessionId) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      activePronunciationSession.stream = stream;
+      const recordingChunks = [];
+      const recorder = new MediaRecorder(stream);
+      activeAudioChunks = recordingChunks;
+      activeMediaRecorder = recorder;
+      recorder.addEventListener("dataavailable", (event) => {
+        if (event.data?.size) recordingChunks.push(event.data);
+      });
+      recorder.addEventListener("stop", () => {
+        if (activePronunciationSession?.id !== sessionId || activePronunciationSession.cancelled) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        if (recordingChunks.length) {
+          const blob = new Blob(recordingChunks, { type: recorder.mimeType || "audio/webm" });
+          activeRecordingUrl = URL.createObjectURL(blob);
+        }
+        finishPronunciation(sessionId);
+      });
+      recorder.start();
+    } catch (error) {
+      activePronunciationSession.recorderSupported = false;
+      activePronunciationSession.recorderError = error?.message || "无法打开麦克风录音。";
+    }
+  }
+
+  const Recognition = speechRecognitionConstructor();
+  if (Recognition) {
+    try {
+      activeRecognition = new Recognition();
+      activeRecognition.lang = "en-US";
+      activeRecognition.interimResults = true;
+      activeRecognition.continuous = false;
+      activeRecognition.maxAlternatives = 1;
+      activeRecognition.addEventListener("result", (event) => {
+        if (activePronunciationSession?.id !== sessionId) return;
+        activePronunciationSession.transcript = Array.from(event.results)
+          .map((result) => result[0]?.transcript || "")
+          .join(" ")
+          .trim();
+      });
+      activeRecognition.addEventListener("error", (event) => {
+        if (activePronunciationSession?.id !== sessionId) return;
+        activePronunciationSession.recognitionError = event.error || "识别失败";
+      });
+      activeRecognition.addEventListener("end", () => {
+        if (activePronunciationSession?.id !== sessionId || activePronunciationSession.stopping) return;
+        stopActivePronunciation();
+      });
+      activeRecognition.start();
+    } catch (error) {
+      activePronunciationSession.recognitionSupported = false;
+      activePronunciationSession.recognitionError = error?.message || "当前浏览器无法开始语音识别。";
+    }
+  }
+
+  if (!activePronunciationSession.recognitionSupported && !activePronunciationSession.recorderSupported) {
+    finishPronunciation(sessionId, "unsupported");
+    return;
+  }
+
+  activePronunciationSession.timer = window.setTimeout(() => {
+    if (activePronunciationSession?.id === sessionId) stopActivePronunciation();
+  }, 9000);
+}
+
+function stopActivePronunciation(options = { finalize: true }) {
+  if (!activePronunciationSession || activePronunciationSession.finished) return;
+  const shouldFinalize = options.finalize !== false;
+  if (!shouldFinalize) activePronunciationSession.cancelled = true;
+  activePronunciationSession.stopping = true;
+  if (activePronunciationSession.timer) {
+    window.clearTimeout(activePronunciationSession.timer);
+    activePronunciationSession.timer = null;
+  }
+
+  if (activeRecognition) {
+    try {
+      activeRecognition.stop();
+    } catch {
+      // Some browsers throw if recognition already ended.
+    }
+    activeRecognition = null;
+  }
+
+  if (activeMediaRecorder && activeMediaRecorder.state !== "inactive") {
+    try {
+      activeMediaRecorder.stop();
+    } catch {
+      finishPronunciation(activePronunciationSession.id, shouldFinalize ? undefined : "cancelled");
+    }
+    return;
+  }
+
+  if (shouldFinalize) {
+    finishPronunciation(activePronunciationSession.id);
+  } else {
+    activePronunciationSession.stream?.getTracks?.().forEach((track) => track.stop());
+  }
+}
+
+function finishPronunciation(sessionId, forcedStatus) {
+  const session = activePronunciationSession;
+  if (!session || session.id !== sessionId || session.finished) return;
+  session.finished = true;
+  if (session.timer) window.clearTimeout(session.timer);
+  session.stream?.getTracks?.().forEach((track) => track.stop());
+
+  if (forcedStatus === "cancelled" || session.cancelled) {
+    activePronunciationSession = null;
+    return;
+  }
+
+  const unsupported = forcedStatus === "unsupported" || (!session.recognitionSupported && !session.transcript);
+  if (unsupported) {
+    if (session.source === "adult") {
+      const key = adultReadKey(activeAdultSceneId, session.text);
+      if (!adultReadLines.includes(key)) {
+        adultReadLines.push(key);
+        adultReadLines = adultReadLines.slice(-80);
+        saveAdultReadLines();
+      }
+    }
+    renderPronunciationPanel({
+      status: "unsupported",
+      targetText: session.text,
+      label: session.label
+    });
+    activePronunciationSession = null;
+    renderApp();
+    return;
+  }
+
+  const result = scorePronunciation(session.text, session.transcript);
+  const record = {
+    key: pronunciationKey(session.text),
+    targetText: session.text,
+    label: session.label,
+    source: session.source,
+    date: getTodayKey(),
+    createdAt: new Date().toISOString(),
+    ...result
+  };
+
+  pronunciationRecords = pronunciationRecords.filter((item) => item.key !== record.key);
+  pronunciationRecords.unshift(record);
+  pronunciationRecords = pronunciationRecords.slice(0, 60);
+  savePronunciationRecords();
+
+  if (session.source === "adult") {
+    const key = adultReadKey(activeAdultSceneId, session.text);
+    if (!adultReadLines.includes(key)) {
+      adultReadLines.push(key);
+      adultReadLines = adultReadLines.slice(-80);
+      saveAdultReadLines();
+    }
+  }
+
+  renderPronunciationPanel(record);
+  activePronunciationSession = null;
+  renderApp();
 }
 
 function findPreset(input) {
@@ -1409,6 +1715,7 @@ function renderAdultTabs() {
 function renderAdultDrill(line, scene) {
   const saved = isFavorite(line.en);
   const read = isAdultLineRead(scene.id, line.en);
+  const pronunciation = latestPronunciationRecord(line.en);
   return `
     <div class="adult-drill">
       <button class="play-line" type="button" data-adult-play="${escapeAttr(line.en)}" aria-label="播放 ${escapeAttr(line.en)}">
@@ -1424,8 +1731,8 @@ function renderAdultDrill(line, scene) {
         <button class="favorite-line ${saved ? "saved" : ""}" type="button" data-adult-favorite-en="${escapeAttr(line.en)}" data-adult-favorite-zh="${escapeAttr(line.zh)}" aria-label="${saved ? "取消收藏" : "收藏"} ${escapeAttr(line.en)}">
           ${heartIcon()}
         </button>
-        <button class="compact-action" type="button" data-adult-read="${escapeAttr(line.en)}" aria-pressed="${read}">
-          ${read ? "已跟读" : "跟读"}
+        <button class="compact-action" type="button" data-adult-read="${escapeAttr(line.en)}" data-pronunciation-label="${escapeAttr(line.zh)}" aria-pressed="${read}">
+          ${pronunciation?.score ? `${pronunciation.score}分` : read ? "已跟读" : "跟读"}
         </button>
       </div>
     </div>
@@ -1486,6 +1793,7 @@ function renderGrowthPractice() {
       <p>${escapeHtml(module.task)}</p>
       <div class="growth-actions">
         <button class="compact-action" type="button" data-growth-play="${escapeAttr(module.focusLine)}">播放重点句</button>
+        <button class="compact-action" type="button" data-growth-pronounce="${escapeAttr(module.focusLine)}" data-pronunciation-label="${escapeAttr(module.zh)}">跟读</button>
         <button class="compact-action" type="button" data-growth-favorite-en="${escapeAttr(module.focusLine)}" data-growth-favorite-zh="${escapeAttr(module.zh)}">
           ${saved ? "已收藏" : "收藏"}
         </button>
@@ -1505,6 +1813,7 @@ function renderWordCard(word) {
   const key = wordKey(word);
   const state = wordStates[key] || "";
   const saved = isFavorite(word.example);
+  const pronunciation = latestPronunciationRecord(word.example);
   return `
     <div class="word-card ${state}" data-word-card="${escapeAttr(key)}">
       <div class="word-main">
@@ -1515,6 +1824,9 @@ function renderWordCard(word) {
       <div class="word-actions">
         <button class="mini-icon" type="button" data-word-play="${escapeAttr(word.example)}" aria-label="播放 ${escapeAttr(word.example)}">
           ${playIcon()}
+        </button>
+        <button class="compact-action" type="button" data-word-pronounce="${escapeAttr(word.example)}" data-pronunciation-label="${escapeAttr(word.zh)}">
+          ${pronunciation?.score ? `${pronunciation.score}分` : "跟读"}
         </button>
         <button class="compact-action" type="button" data-word-state-key="${escapeAttr(key)}" data-word-state="known" aria-pressed="${state === "known"}">
           会了
@@ -1547,7 +1859,60 @@ function renderLearningPanel() {
   readingBody.textContent = content.reading.body;
   readingPrompt.textContent = content.reading.prompt;
   favoriteReadingBtn.textContent = readingSaved ? "已收藏" : "收藏一句";
+  const readingPronunciation = latestPronunciationRecord(content.reading.favoriteLine);
+  readPronunciationBtn.textContent = readingPronunciation?.score
+    ? `${readingPronunciation.score}分`
+    : "跟读一句";
   markReadingBtn.innerHTML = readingDone ? `${checkIcon()} 今日已读完` : `${checkIcon()} 读完这一段`;
+}
+
+function renderPronunciationPanel(record = null) {
+  const target = activePronunciationTarget;
+  if (!target && !record) return;
+
+  const shownText = record?.targetText || target?.text || "";
+  const shownLabel = record?.label || target?.label || "跟读";
+  pronunciationTitle.textContent = shownLabel;
+  pronunciationTarget.textContent = shownText;
+  pronunciationScore.classList.remove("recording");
+  stopPronunciationBtn.hidden = true;
+  playPronunciationTargetBtn.disabled = !shownText;
+
+  if (!record) {
+    pronunciationScore.textContent = "准备中";
+    pronunciationResult.innerHTML = "<p>点跟读后请靠近手机读这一句。读完会显示识别文本、粗略分数和建议。</p>";
+    playRecordingBtn.hidden = !activeRecordingUrl;
+    return;
+  }
+
+  if (record.status === "recording") {
+    pronunciationScore.textContent = "录音中";
+    pronunciationScore.classList.add("recording");
+    stopPronunciationBtn.hidden = false;
+    playRecordingBtn.hidden = true;
+    pronunciationResult.innerHTML = "<p>正在听你读。读完后点“停止录音”，或等系统自动结束。</p>";
+    return;
+  }
+
+  if (record.status === "unsupported") {
+    pronunciationScore.textContent = "待自评";
+    pronunciationResult.innerHTML = `
+      <p><strong>当前浏览器不支持自动识别。</strong>录音已完成，可以回放给家长听；建议重点听是否读完整、是否漏词。</p>
+    `;
+    playRecordingBtn.hidden = !activeRecordingUrl;
+    return;
+  }
+
+  const missing = record.missing?.length
+    ? `<div class="pronunciation-missing">${record.missing.map((word) => `<span>${escapeHtml(word)}</span>`).join("")}</div>`
+    : "";
+  pronunciationScore.textContent = `${record.score}分`;
+  pronunciationResult.innerHTML = `
+    <p><strong>识别到：</strong>${escapeHtml(record.transcript || "未识别到清晰内容")}</p>
+    <p><strong>完整度：</strong>${record.matchedCount}/${record.expectedCount} 个词命中。${escapeHtml(record.feedback)}</p>
+    ${missing ? `<p><strong>可能漏掉：</strong></p>${missing}` : "<p><strong>可能漏掉：</strong>没有明显漏词。</p>"}
+  `;
+  playRecordingBtn.hidden = !activeRecordingUrl;
 }
 
 function renderApp() {
@@ -1853,15 +2218,7 @@ adultDrillList.addEventListener("click", (event) => {
 
   const readButton = event.target.closest("[data-adult-read]");
   if (!readButton) return;
-  const key = adultReadKey(activeAdultSceneId, readButton.dataset.adultRead);
-  if (adultReadLines.includes(key)) {
-    adultReadLines = adultReadLines.filter((item) => item !== key);
-  } else {
-    adultReadLines.push(key);
-  }
-  adultReadLines = adultReadLines.slice(-80);
-  saveAdultReadLines();
-  renderAdultPractice();
+  startPronunciation(readButton.dataset.adultRead, readButton.dataset.pronunciationLabel || "跟读", "adult");
 });
 
 playAdultFocusBtn.addEventListener("click", () => {
@@ -1903,15 +2260,21 @@ growthCard.addEventListener("click", (event) => {
   }
 
   const favoriteButton = event.target.closest("[data-growth-favorite-en]");
-  if (!favoriteButton) return;
-  toggleFavorite(
-    {
-      en: favoriteButton.dataset.growthFavoriteEn,
-      zh: favoriteButton.dataset.growthFavoriteZh
-    },
-    currentGrowthProfile().favoriteGroup,
-    currentGrowthModule().label
-  );
+  if (favoriteButton) {
+    toggleFavorite(
+      {
+        en: favoriteButton.dataset.growthFavoriteEn,
+        zh: favoriteButton.dataset.growthFavoriteZh
+      },
+      currentGrowthProfile().favoriteGroup,
+      currentGrowthModule().label
+    );
+    return;
+  }
+
+  const pronounceButton = event.target.closest("[data-growth-pronounce]");
+  if (!pronounceButton) return;
+  startPronunciation(pronounceButton.dataset.growthPronounce, pronounceButton.dataset.pronunciationLabel || currentGrowthModule().label, "growth");
 });
 
 playGrowthFocusBtn.addEventListener("click", () => {
@@ -1956,6 +2319,12 @@ wordCardList.addEventListener("click", (event) => {
     return;
   }
 
+  const pronounceButton = event.target.closest("[data-word-pronounce]");
+  if (pronounceButton) {
+    startPronunciation(pronounceButton.dataset.wordPronounce, pronounceButton.dataset.pronunciationLabel || "词卡跟读", "word");
+    return;
+  }
+
   const favoriteButton = event.target.closest("[data-word-favorite-en]");
   if (!favoriteButton) return;
   toggleFavorite(
@@ -1970,6 +2339,11 @@ wordCardList.addEventListener("click", (event) => {
 
 playReadingBtn.addEventListener("click", () => {
   speak(currentLearningContent().reading.body, playReadingBtn);
+});
+
+readPronunciationBtn.addEventListener("click", () => {
+  const content = currentLearningContent();
+  startPronunciation(content.reading.favoriteLine, content.reading.title, "reading");
 });
 
 favoriteReadingBtn.addEventListener("click", () => {
@@ -1994,6 +2368,22 @@ markReadingBtn.addEventListener("click", () => {
   readingRecords = readingRecords.slice(-100);
   saveReadingRecords();
   renderLearningPanel();
+});
+
+playPronunciationTargetBtn.addEventListener("click", () => {
+  const text = activePronunciationTarget?.text || pronunciationTarget.textContent;
+  if (!text) return;
+  speak(text, playPronunciationTargetBtn);
+});
+
+stopPronunciationBtn.addEventListener("click", () => {
+  stopActivePronunciation();
+});
+
+playRecordingBtn.addEventListener("click", () => {
+  if (!activeRecordingUrl) return;
+  const audio = new Audio(activeRecordingUrl);
+  audio.play();
 });
 
 checkForm.addEventListener("submit", (event) => {
