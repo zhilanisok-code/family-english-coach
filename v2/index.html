@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#274b66" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="英语笑谜" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="description" content="每天 15 分钟，听得懂、猜得出、想追更的英语笑谜电台。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="今晚英语笑谜" />
+    <meta property="og:description" content="每天 15 分钟，听得懂、猜得出、想追更的英语笑谜电台。" />
+    <meta property="og:url" content="https://zhilanisok-code.github.io/family-english-coach/v2/" />
+    <meta property="og:image" content="https://zhilanisok-code.github.io/family-english-coach/v2/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>今晚英语笑谜</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+    <link rel="icon" href="./assets/icon-192.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="site-header">
+        <a class="brand" href="./index.html" aria-label="回到今晚英语笑谜首页">
+          <span class="brand-mark" aria-hidden="true">?</span>
+          <span>今晚英语笑谜</span>
+        </a>
+        <span class="header-note">今晚 8:50 上床后听一集</span>
+      </header>
+
+      <section class="view is-active" id="homeView" aria-labelledby="todayTitle">
+        <p class="eyebrow">今天听什么？</p>
+        <article class="today-card">
+          <div class="episode-meta"><span id="todayOrder">第 1 集</span><span>约 15 分钟</span></div>
+          <h1 id="todayTitle">正在准备今晚这一集</h1>
+          <p class="hook" id="todayHook">一个小谜案、一段英文和一个好笑的反转。</p>
+          <button class="primary-button" id="startTodayButton" type="button">
+            <span class="play-symbol" aria-hidden="true">▶</span>
+            在 iPad 播放这一集
+          </button>
+          <p class="quiet-note">这是备用播放器。平时请在倾听者 K9 Pro 的“今晚英语笑谜”文件夹里，由孩子自己点开当天一集。</p>
+        </article>
+
+        <section class="completion-card" id="completionCard" hidden aria-live="polite">
+          <span aria-hidden="true">✦</span>
+          <div><strong>这一周听完了！</strong><p>可以从下面挑一集，再听一次你喜欢的谜底。</p></div>
+        </section>
+
+        <section class="week-section" aria-labelledby="weekTitle">
+          <div class="section-heading"><div><p class="eyebrow">本周内容包</p><h2 id="weekTitle">7 个睡前小谜案</h2></div><span id="completionCount">0 / 7</span></div>
+          <ol class="episode-list" id="episodeList" aria-label="本周七集"></ol>
+        </section>
+
+        <details class="parent-panel">
+          <summary>给家长：本周准备和校准</summary>
+          <div class="parent-content">
+            <section>
+              <h2>倾听者 K9 Pro 怎么放</h2>
+              <ol class="steps">
+                <li>把本周 7 个 MP3 一次性传进固定文件夹：<strong>今晚英语笑谜</strong>。</li>
+                <li>按“周一－标题”到“周日－标题”命名，先在设备上确认排序和播放结束行为。</li>
+                <li>8:50 上床后，孩子自己打开文件夹、点开当天一集。网页不控制 K9 Pro，也不自动播放。</li>
+              </ol>
+              <a class="download-pack" href="./audio/week-01/week-01-k9-pack.zip" download>下载第 1 周 K9 音频包（ZIP）</a>
+              <details class="download-fallback">
+                <summary>需要时单独下载某一集</summary>
+                <div class="audio-download-list" id="audioDownloadList"></div>
+              </details>
+            </section>
+            <section class="calibration-section" id="calibrationSection">
+              <h2>前 3 天校准</h2>
+              <p>睡前只问一句：“今天的故事讲了什么？”只由家长在这里记两件事；不让孩子答题或打卡。</p>
+              <div class="calibration-episodes" id="calibrationEpisodes" aria-label="选择已完成的校准集"></div>
+              <div class="calibration-actions" id="calibrationActions"></div>
+              <button class="calibration-save" id="calibrationSaveButton" type="button">保存这集校准</button>
+              <p class="saved-note" id="calibrationNote" aria-live="polite"></p>
+            </section>
+            <section>
+              <h2>试运行时看什么</h2>
+              <p>先看她愿不愿意点开、能不能说出一个人物或线索。连续两次完全说不出内容，下一周只降一个难度维度；听懂却不想听，先换谜案和笑点。</p>
+            </section>
+          </div>
+        </details>
+
+        <a class="more-link" href="../index.html">更多练习 <span aria-hidden="true">→</span><small>回到原来的家庭英语陪练 V1</small></a>
+      </section>
+
+      <section class="view player-view" id="playerView" aria-labelledby="playerTitle" hidden>
+        <button class="back-button" id="backToHomeButton" type="button">← 返回今晚这一集</button>
+        <p class="eyebrow" id="playerOrder">第 1 集</p>
+        <h1 id="playerTitle">正在准备</h1>
+        <p class="player-time" id="playerTime">约 15 分钟</p>
+        <div class="player-disc" aria-hidden="true"><span>?</span></div>
+        <audio id="episodeAudio" preload="metadata"></audio>
+        <div class="progress-wrap" aria-label="播放进度"><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div><div class="time-row"><span id="elapsedTime">0:00</span><span id="remainingTime">约 15 分钟</span></div></div>
+        <button class="primary-button player-button" id="togglePlaybackButton" type="button"><span class="play-symbol" id="toggleIcon" aria-hidden="true">▶</span><span id="toggleLabel">播放这一集</span></button>
+        <button class="hint-button" id="showHintButton" type="button">没听懂，看一句提示</button>
+        <p class="hint" id="hintText" hidden></p>
+        <p class="player-help">音频自然播完，才会记为完成。中途停下，下一次会从上次位置继续。</p>
+      </section>
+    </main>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>

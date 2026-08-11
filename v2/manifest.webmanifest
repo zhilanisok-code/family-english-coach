@@ -1,0 +1,16 @@
+{
+  "name": "今晚英语笑谜",
+  "short_name": "英语笑谜",
+  "description": "每天 15 分钟，听得懂、猜得出、想追更的英语笑谜电台。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#edf3f5",
+  "theme_color": "#274b66",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
