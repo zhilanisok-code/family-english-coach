@@ -1,7 +1,7 @@
 {
   "name": "今晚英语笑谜",
   "short_name": "英语笑谜",
-  "description": "每天 15 分钟，听得懂、猜得出、想追更的英语笑谜电台。",
+  "description": "每天 8–10 分钟，听得懂、猜得出、想追更的英语笑谜电台。",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

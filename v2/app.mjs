@@ -94,7 +94,7 @@ function updateProgress() {
   const current = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
   progressFill.style.width = duration ? `${Math.min(100, (current / duration) * 100)}%` : "0%";
   elapsedTime.textContent = formatTime(current);
-  remainingTime.textContent = duration ? `剩余 ${formatTime(Math.max(0, duration - current))}` : selectedEpisode?.durationLabel ?? "约 15 分钟";
+  remainingTime.textContent = duration ? `剩余 ${formatTime(Math.max(0, duration - current))}` : selectedEpisode?.durationLabel ?? "约8–10分钟";
 }
 
 function updatePlaybackButton() {

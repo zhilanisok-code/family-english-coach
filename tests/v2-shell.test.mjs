@@ -29,6 +29,22 @@ test("ships an independent PWA shell without pre-caching the audio pack", async 
   assert.match(serviceWorker, /request\.destination === "audio"/);
 });
 
+test("shows the natural eight-to-ten-minute episode window across the V2 shell", async () => {
+  const [html, app, manifest, readme, serviceWorker] = await Promise.all([
+    file("index.html"),
+    file("app.mjs"),
+    file("manifest.webmanifest"),
+    file("README.md"),
+    file("sw.js"),
+  ]);
+  const shellSources = [html, app, manifest, readme].join("\n");
+
+  assert.match(html, /8–10 分钟/);
+  assert.match(app, /selectedEpisode\?\.durationLabel/);
+  assert.doesNotMatch(shellSources, /约 15 分钟/);
+  assert.match(serviceWorker, /family-language-v2-shell-20260813-natural-female-1/);
+});
+
 test("does not add third-party tracking or remote child-data endpoints", async () => {
   const sources = await Promise.all([file("index.html"), file("app.mjs"), file("styles.css")]);
   const combined = sources.join("\n");
