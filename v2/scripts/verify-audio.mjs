@@ -99,8 +99,8 @@ for (const episode of episodes) {
   if (!/Audio:\s*mp3/i.test(output) || !/24000 Hz, mono/i.test(output)) {
     throw new Error(`${basename} is not a mono 24 kHz MP3`);
   }
-  if (duration < 720 || duration > 990) {
-    throw new Error(`${basename} duration ${formatDuration(duration)} is outside 12:00–16:30`);
+  if (duration < 480 || duration > 600) {
+    throw new Error(`${basename} duration ${formatDuration(duration)} is outside 8:00–10:00`);
   }
   if (fileStats.size <= 0 || fileStats.size >= 10 * 1024 * 1024) {
     throw new Error(`${basename} has invalid size ${fileStats.size}`);

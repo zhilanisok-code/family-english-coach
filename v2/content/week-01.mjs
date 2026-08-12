@@ -1,6 +1,6 @@
 // Week 01 is intentionally original. Chinese is a short bridge; English carries the story.
 const zh = (text, pauseAfter = 1) => ({ lang: "zh", voice: "Tingting", rate: 165, text, pauseAfter });
-const en = (text, pauseAfter = 1) => ({ lang: "en", voice: "Daniel", rate: 72, text, pauseAfter });
+const en = (text, pauseAfter = 1) => ({ lang: "en", voice: "Samantha", rate: 120, text, pauseAfter });
 
 const replay = (title, lines) => en(
   `Story replay: ${title}. Listen for the important words: ${lines.join(" ")} Now say the words you remember in your head. ${lines.join(" ")}`,
@@ -10,7 +10,7 @@ const replay = (title, lines) => en(
 const rawEpisodes = [
   {
     id: "d1-red-bookmark", order: 1, level: "gentle", title: "消失的红色书签",
-    audioSrc: "./audio/week-01/01-red-bookmark.mp3", durationLabel: "约15分钟",
+    audioSrc: "./audio/week-01/01-red-bookmark-natural-female-v2.mp3", durationLabel: "约8–10分钟",
     hook: "一张红色书签，为什么会自己跑到窗边？",
     hint: "先想想：谁需要用它挡住阳光？", answer: "Pixel 把书签带到窗边，遮住了照在他眼睛上的光。",
     nextHook: "明天，一声不该响的铃会把大家带到图书馆。",
@@ -38,7 +38,7 @@ const rawEpisodes = [
   },
   {
     id: "d2-library-bell", order: 2, level: "steady", title: "图书馆里的铃声",
-    audioSrc: "./audio/week-01/02-library-bell.mp3", durationLabel: "约15分钟",
+    audioSrc: "./audio/week-01/02-library-bell-natural-female-v2.mp3", durationLabel: "约8–10分钟",
     hook: "安静的图书馆里，谁让一只小铃铛响了？",
     hint: "留意谁走路时总会发出轻轻的声音。", answer: "Pixel 的项圈铃铛勾住了书包拉链，走动时响了。",
     nextHook: "明天，窗边会出现一串不像人也不像猫的脚印。",
@@ -67,7 +67,7 @@ const rawEpisodes = [
   },
   {
     id: "d3-window-footprints", order: 3, level: "stretch", title: "窗边的奇怪脚印",
-    audioSrc: "./audio/week-01/03-window-footprints.mp3", durationLabel: "约15分钟",
+    audioSrc: "./audio/week-01/03-window-footprints-natural-female-v2.mp3", durationLabel: "约8–10分钟",
     hook: "雨后窗边出现三趾脚印，它到底是谁留下的？",
     hint: "脚印不是从地上来的，看看窗台上方。", answer: "一只小鸟落在湿窗台上，留下了三趾脚印。",
     nextHook: "明天，Max 的书包会在大家面前笑起来。",
@@ -96,7 +96,7 @@ const rawEpisodes = [
   },
   {
     id: "d4-laughing-backpack", order: 4, level: "base", title: "会笑的书包",
-    audioSrc: "./audio/week-01/04-laughing-backpack.mp3", durationLabel: "约15分钟",
+    audioSrc: "./audio/week-01/04-laughing-backpack-natural-female-v2.mp3", durationLabel: "约8–10分钟",
     hook: "书包里传出笑声，可里面明明没有人。",
     hint: "想想什么东西被挤压时会发出声音。", answer: "Max 的会叫的橡皮鸡被书本挤到了，按压时发出笑声。",
     nextHook: "明天，一块柠檬蛋糕会从盘子上不见。",
@@ -126,7 +126,7 @@ const rawEpisodes = [
   },
   {
     id: "d5-lemon-cake", order: 5, level: "base", title: "不见的柠檬蛋糕",
-    audioSrc: "./audio/week-01/05-lemon-cake.mp3", durationLabel: "约15分钟",
+    audioSrc: "./audio/week-01/05-lemon-cake-natural-female-v2.mp3", durationLabel: "约8–10分钟",
     hook: "香香的柠檬蛋糕不见了，桌上只剩一点黄色糖霜。",
     hint: "看看最矮的那一位嘴边有没有证据。", answer: "Pixel 偷舔了掉在地上的一小块蛋糕，主蛋糕被 Lina 的妈妈放进冰箱了。",
     nextHook: "明天，客厅的时钟会好像在倒着走。",
@@ -155,7 +155,7 @@ const rawEpisodes = [
   },
   {
     id: "d6-backward-clock", order: 6, level: "base", title: "倒着走的时钟",
-    audioSrc: "./audio/week-01/06-backward-clock.mp3", durationLabel: "约15分钟",
+    audioSrc: "./audio/week-01/06-backward-clock-natural-female-v2.mp3", durationLabel: "约8–10分钟",
     hook: "客厅时钟从八点变成七点五十五，它真的会倒退吗？",
     hint: "别只看一个时钟，找找另一个能告诉时间的东西。", answer: "时钟电池快没电了，分针抖动回跳；手机时间证明它没有真的倒退。",
     nextHook: "明天，星星会在夜空里留下一个小小的讯号。",
@@ -185,7 +185,7 @@ const rawEpisodes = [
   },
   {
     id: "d7-star-message", order: 7, level: "base", title: "星星留下的密语",
-    audioSrc: "./audio/week-01/07-star-message.mp3", durationLabel: "约15分钟",
+    audioSrc: "./audio/week-01/07-star-message-natural-female-v2.mp3", durationLabel: "约8–10分钟",
     hook: "夜空里一闪一闪的星星，为什么像在给 Lina 发讯号？",
     hint: "真正的星星不会眨眼那么整齐，看看屋顶附近。", answer: "那是邻居屋顶上的小太阳能灯，树叶遮住它时看起来像星星在闪。",
     nextHook: "第一周结束了；下周会有新的笑谜电台故事。",
@@ -213,14 +213,4 @@ const rawEpisodes = [
   },
 ];
 
-const englishRateByOrder = Object.freeze({ 1: 64, 2: 72, 3: 76, 4: 72, 5: 72, 6: 72, 7: 72 });
-const audioTempoByOrder = Object.freeze({ 1: 0.6, 2: 0.67, 3: 0.67, 4: 0.67, 5: 0.67, 6: 0.67, 7: 0.67 });
-
-// The calibration choice changes the voice payload itself, not merely a label in the UI.
-export const episodes = rawEpisodes.map((episode) => ({
-  ...episode,
-  audioTempo: audioTempoByOrder[episode.order],
-  segments: episode.segments.map((segment) => (
-    segment.lang === "en" ? { ...segment, rate: englishRateByOrder[episode.order] } : segment
-  )),
-}));
+export const episodes = rawEpisodes;

@@ -12,28 +12,15 @@ test("ships seven ordered episodes with three explicit calibration levels", asyn
   assert.equal(new Set(episodes.map((episode) => episode.id)).size, 7);
 });
 
-test("writes the three calibration levels into every spoken English segment", async () => {
+test("uses the approved natural female voice without episode-wide slowdown", async () => {
   const { episodes } = await import(contentModuleUrl);
-  const calibration = episodes.slice(0, 3);
-  const rates = calibration.map((episode) => {
-    const spokenRates = new Set(episode.segments.filter((segment) => segment.lang === "en").map((segment) => segment.rate));
-    assert.equal(spokenRates.size, 1, `${episode.id} must have one actual English playback rate`);
-    return [...spokenRates][0];
-  });
-
-  assert.deepEqual(rates, [64, 72, 76]);
-  assert.ok(rates[0] < rates[1] && rates[1] < rates[2], "calibration rates must strictly increase");
-  assert.deepEqual(
-    calibration.map((episode) => episode.audioTempo),
-    [0.6, 0.67, 0.67],
-    "the gentle master must remain audibly slower after synthesis",
-  );
-  for (const episode of episodes.slice(3)) {
-    assert.deepEqual(
-      [...new Set(episode.segments.filter((segment) => segment.lang === "en").map((segment) => segment.rate))],
-      [72],
-      `${episode.id} should keep the standard playback rate`,
-    );
+  for (const episode of episodes) {
+    const english = episode.segments.filter((segment) => segment.lang === "en");
+    assert.deepEqual([...new Set(english.map((segment) => segment.voice))], ["Samantha"]);
+    assert.deepEqual([...new Set(english.map((segment) => segment.rate))], [120]);
+    assert.equal("audioTempo" in episode, false);
+    assert.match(episode.audioSrc, /-natural-female-v2\.mp3$/);
+    assert.equal(episode.durationLabel, "约8–10分钟");
   }
 });
 
@@ -42,8 +29,8 @@ test("keeps every episode original, bilingual, and mapped to a deterministic MP3
   const protectedNames = /conan|harry potter|柯南|哈利[·・ ]?波特/i;
 
   for (const episode of episodes) {
-    assert.match(episode.audioSrc, /^\.\/audio\/week-01\/0[1-7]-[a-z0-9-]+\.mp3$/);
-    assert.equal(episode.durationLabel, "约15分钟");
+    assert.match(episode.audioSrc, /^\.\/audio\/week-01\/0[1-7]-[a-z0-9-]+-natural-female-v2\.mp3$/);
+    assert.equal(episode.durationLabel, "约8–10分钟");
     assert.ok(episode.segments.some((segment) => segment.lang === "zh"));
     assert.ok(episode.segments.some((segment) => segment.lang === "en"));
     assert.ok(episode.segments.some((segment) => segment.pauseAfter >= 6));
@@ -62,7 +49,7 @@ test("provides a child-safe hint and a next-day hook without exposing the answer
   }
 });
 
-test("contains enough spoken story for a real ten-to-fifteen-minute episode", async () => {
+test("contains enough spoken story for a natural eight-to-ten-minute episode", async () => {
   const { episodes } = await import(contentModuleUrl);
 
   for (const episode of episodes) {

@@ -78,8 +78,8 @@ try {
       const stem = `${episode.id}-${String(index + 1).padStart(2, "0")}`;
       const speechFile = resolve(temporaryDirectory, `${stem}.txt`);
       const aiffFile = resolve(temporaryDirectory, `${stem}.aiff`);
-      const voice = segment.voice || (segment.lang === "zh" ? "Tingting" : "Daniel");
-      const rate = Number.isFinite(segment.rate) ? segment.rate : segment.lang === "zh" ? 165 : 118;
+      const voice = segment.voice || (segment.lang === "zh" ? "Tingting" : "Samantha");
+      const rate = Number.isFinite(segment.rate) ? segment.rate : segment.lang === "zh" ? 165 : 120;
       const pauseSeconds = Math.max(0, Number(segment.pauseAfter) || 0);
 
       await writeFile(speechFile, String(segment.text), "utf8");
@@ -102,10 +102,6 @@ try {
 
     if (!packOnly) {
       await writeFile(concatFile, concatEntries.join("\n"), "utf8");
-      const audioTempo = Number.isFinite(episode.audioTempo) ? episode.audioTempo : 0.67;
-      if (audioTempo < 0.5 || audioTempo > 2) {
-        throw new Error(`${episode.id} has invalid audio tempo ${audioTempo}`);
-      }
       run(ffmpegPath, [
         "-hide_banner", "-loglevel", "error", "-y",
         "-f", "concat",
@@ -114,7 +110,6 @@ try {
         "-map_metadata", "-1",
         "-ac", "1",
         "-ar", "24000",
-        "-filter:a", `atempo=${audioTempo}`,
         "-codec:a", "libmp3lame",
         "-b:a", "40k",
         mp3File,
@@ -123,8 +118,8 @@ try {
 
     const durationSeconds = readDurationSeconds(mp3File);
     const fileStats = await stat(mp3File);
-    if (durationSeconds < 720 || durationSeconds > 990) {
-      throw new Error(`${basename} has unexpected duration ${formatDuration(durationSeconds)}; expected 12:00–16:30`);
+    if (durationSeconds < 480 || durationSeconds > 600) {
+      throw new Error(`${basename} has unexpected duration ${formatDuration(durationSeconds)}; expected 8:00–10:00`);
     }
     if (fileStats.size >= 10 * 1024 * 1024) {
       throw new Error(`${basename} is ${fileStats.size} bytes; expected less than 10 MB`);
