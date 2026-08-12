@@ -106,7 +106,7 @@ git commit -m "feat: use natural female voice for v2 audio"
 
 ---
 
-### Task 2: Render and verify the complete week-one audio pack
+### Task 2: Fill measured duration gaps, then render and verify the complete week-one audio pack
 
 **Files:**
 - Replace: `v2/audio/week-01/01-red-bookmark-natural-female-v2.mp3`
@@ -118,13 +118,13 @@ git commit -m "feat: use natural female voice for v2 audio"
 - Replace: `v2/audio/week-01/07-star-message-natural-female-v2.mp3`
 - Modify: `v2/audio/week-01/README.txt`
 - Replace: `v2/audio/week-01/week-01-k9-pack.zip`
-- Modify: `tests/v2-k9-pack.test.mjs` only if the RED filename expectation requires it
+- Modify: `tests/v2-content.test.mjs`
 
 **Interfaces:**
 - Consumes: Task 1 `episodes`, renderer, and verifier.
-- Produces: seven playable mono 24 kHz MP3 files, each 8:00–10:00; one ordered UTF-8 K9 ZIP containing exactly those filenames plus `使用说明.txt`.
+- Produces: seven playable mono 24 kHz MP3 files, each 8:00–10:00; one ordered UTF-8 K9 ZIP whose human-readable names remain `01-周一-标题.mp3` through `07-周日-标题.mp3`, plus `使用说明.txt`.
 
-- [ ] **Step 1: Update the ZIP filename expectation and confirm RED**
+- [ ] **Step 1: Preserve the K9 human-readable filename contract**
 
 Run the existing K9 pack test after Task 1 changes:
 
@@ -132,9 +132,43 @@ Run the existing K9 pack test after Task 1 changes:
 node --test tests/v2-k9-pack.test.mjs
 ```
 
-Expected: FAIL because the existing pack still contains old filenames while `episodes` now names the versioned files. If it unexpectedly passes, stop and inspect whether the test is reading the intended pack.
+Expected: PASS. Web/CDN MP3 basenames are versioned, while K9 ZIP entries intentionally keep the project rule's child-readable weekday/title names.
 
-- [ ] **Step 2: Render all seven episodes sequentially**
+- [ ] **Step 2: Record the evidence-backed natural-duration gaps**
+
+The escalated offline renderer produced valid mono 24 kHz MP3 files with these measured durations: `7:16.49`, `7:39.14`, `7:05.81`, `7:22.85`, `7:04.03`, `7:13.34`, and `6:53.06`. These are complete natural-speed files, not the earlier sandbox-created 4 KB shells. Do not change the 8:00–10:00 gate and do not reintroduce slowdown.
+
+- [ ] **Step 3: Write the failing minimum-content test**
+
+Add literal, independently calculated minimum English word counts by episode order:
+
+```js
+const minimumEnglishWords = [1210, 1145, 1210, 1155, 1215, 1180, 1210];
+```
+
+Use the existing word extraction in `tests/v2-content.test.mjs` and assert each episode meets its corresponding threshold. These thresholds add enough meaningful speech to the measured shortfall while retaining margin below 10:00.
+
+- [ ] **Step 4: Run the content test and confirm RED**
+
+```bash
+node --test tests/v2-content.test.mjs
+```
+
+Expected: all seven episodes fail their new threshold, with current counts `1073`, `1042`, `1031`, `1022`, `1039`, `1025`, and `1007`.
+
+- [ ] **Step 5: Add one original, meaningful listener-detective segment per episode**
+
+Add only story-relevant English: another clue connection, a useful replay from a different point of view, or a short internal guessing moment. Keep sentences easiest in episode 1 and most inferential in episode 3; do not add homework, required speaking, copyrighted characters, filler, or artificial silence. Each episode must meet its literal word threshold without changing the approved answer, hook, or ending.
+
+- [ ] **Step 6: Run the content test and confirm GREEN**
+
+```bash
+node --test tests/v2-content.test.mjs
+```
+
+Expected: all content tests pass, including approved voice/rate, versioned web filenames, originality, two thinking pauses, and the seven new minimum word counts.
+
+- [ ] **Step 7: Render all seven episodes sequentially**
 
 Run:
 
@@ -144,7 +178,7 @@ FFMPEG_PATH=/tmp/family-v2-tools/node_modules/ffmpeg-static/ffmpeg node v2/scrip
 
 Do not run concurrent `say` processes; macOS voice synthesis can race and produce incomplete or identical AIFF files. The full render automatically rewrites `README.txt` and the K9 ZIP.
 
-- [ ] **Step 3: Verify the audio and pack**
+- [ ] **Step 8: Verify the audio and pack**
 
 Run:
 
@@ -153,13 +187,13 @@ FFMPEG_PATH=/tmp/family-v2-tools/node_modules/ffmpeg-static/ffmpeg node v2/scrip
 node --test tests/v2-k9-pack.test.mjs
 ```
 
-Expected: seven files report 8:00–10:00, at least two thinking pauses, mono 24 kHz MP3, audible opening/ending, strictly increasing first-three English words/minute, and the ZIP reports UTF-8 names, 01–07 order, and `archive OK`.
+Expected: seven files report 8:00–10:00, at least two thinking pauses, mono 24 kHz MP3, audible opening/ending, and the ZIP reports UTF-8 names, 01–07 order, and `archive OK`. English words/minute may be printed as diagnostic evidence, but must not be used as the calibration gate because all three levels intentionally use the same natural voice and rate.
 
-- [ ] **Step 4: Listen to long-form checkpoints before publication**
+- [ ] **Step 9: Listen to long-form checkpoints before publication**
 
 Listen locally to the first 60 seconds, a middle 60-second passage, and the final 60 seconds of episodes 1, 3, and 7. Confirm all nine samples use the same adult female voice, contain no stretched vowels or clipped words, and have clean segment boundaries. This is an internal release check against synthesis corruption, not a replacement for the later K9 Pro household acceptance.
 
-- [ ] **Step 5: Run the complete GitHub-side suite**
+- [ ] **Step 10: Run the complete GitHub-side suite**
 
 ```bash
 node --test tests/*.test.mjs
@@ -167,12 +201,12 @@ node --test tests/*.test.mjs
 
 Expected: 0 failures, including five V1 preservation hashes.
 
-- [ ] **Step 6: Commit generated assets precisely**
+- [ ] **Step 11: Commit content and generated assets precisely**
 
-Stage only the seven versioned MP3 files, `README.txt`, ZIP, and any necessary K9 test change. Do not stage or delete the old audio files unless a test proves they conflict with V2; unreferenced old V2 assets may remain for rollback/cache safety.
+Stage only the content/test additions, seven versioned MP3 files, `README.txt`, and ZIP. Do not stage or delete the old audio files; unreferenced old V2 assets remain for rollback/cache safety.
 
 ```bash
-git add v2/audio/week-01/01-red-bookmark-natural-female-v2.mp3 v2/audio/week-01/02-library-bell-natural-female-v2.mp3 v2/audio/week-01/03-window-footprints-natural-female-v2.mp3 v2/audio/week-01/04-laughing-backpack-natural-female-v2.mp3 v2/audio/week-01/05-lemon-cake-natural-female-v2.mp3 v2/audio/week-01/06-backward-clock-natural-female-v2.mp3 v2/audio/week-01/07-star-message-natural-female-v2.mp3 v2/audio/week-01/README.txt v2/audio/week-01/week-01-k9-pack.zip tests/v2-k9-pack.test.mjs
+git add tests/v2-content.test.mjs v2/content/week-01.mjs v2/audio/week-01/01-red-bookmark-natural-female-v2.mp3 v2/audio/week-01/02-library-bell-natural-female-v2.mp3 v2/audio/week-01/03-window-footprints-natural-female-v2.mp3 v2/audio/week-01/04-laughing-backpack-natural-female-v2.mp3 v2/audio/week-01/05-lemon-cake-natural-female-v2.mp3 v2/audio/week-01/06-backward-clock-natural-female-v2.mp3 v2/audio/week-01/07-star-message-natural-female-v2.mp3 v2/audio/week-01/README.txt v2/audio/week-01/week-01-k9-pack.zip
 git commit -m "feat: render natural female week one audio"
 ```
 
