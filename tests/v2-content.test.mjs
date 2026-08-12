@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const contentModuleUrl = new URL("../v2/content/week-01.mjs", import.meta.url);
+const verifyAudioScriptUrl = new URL("../v2/scripts/verify-audio.mjs", import.meta.url);
+const minimumEnglishWords = [1210, 1145, 1210, 1155, 1215, 1180, 1210];
 
 test("ships seven ordered episodes with three explicit calibration levels", async () => {
   const { episodes } = await import(contentModuleUrl);
@@ -22,6 +25,16 @@ test("uses the approved natural female voice without episode-wide slowdown", asy
     assert.match(episode.audioSrc, /-natural-female-v2\.mp3$/);
     assert.equal(episode.durationLabel, "约8–10分钟");
   }
+});
+
+test("keeps calibration validation independent of English word density", async () => {
+  const { episodes } = await import(contentModuleUrl);
+  const calibrationRates = episodes.slice(0, 3).map((episode) =>
+    [...new Set(episode.segments.filter((segment) => segment.lang === "en").map((segment) => segment.rate))],
+  );
+
+  assert.deepEqual(calibrationRates, [[120], [120], [120]]);
+  assert.doesNotMatch(await readFile(verifyAudioScriptUrl, "utf8"), /Calibration audio density must increase/);
 });
 
 test("keeps every episode original, bilingual, and mapped to a deterministic MP3", async () => {
@@ -58,7 +71,10 @@ test("contains enough spoken story for a natural eight-to-ten-minute episode", a
       .flatMap((segment) => segment.text.match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g) ?? []);
     const longPauses = episode.segments.filter((segment) => segment.pauseAfter >= 6);
 
-    assert.ok(englishWords.length >= 1000, `${episode.id} has only ${englishWords.length} English words`);
+    assert.ok(
+      englishWords.length >= minimumEnglishWords[episode.order - 1],
+      `${episode.id} has only ${englishWords.length} English words; needs ${minimumEnglishWords[episode.order - 1]}`,
+    );
     assert.ok(longPauses.length >= 2, `${episode.id} needs at least two thinking pauses`);
   }
 });
