@@ -15,6 +15,15 @@ function listenerDetectiveSentenceLengths(episode) {
     .filter(Boolean);
 }
 
+test("gives every episode exactly one listener detective moment", async () => {
+  const { episodes } = await import(contentModuleUrl);
+
+  for (const episode of episodes) {
+    const detectiveMoments = episode.segments.filter((segment) => segment.text.startsWith("Listener detective moment."));
+    assert.equal(detectiveMoments.length, 1, `${episode.id} has ${detectiveMoments.length} listener detective moments`);
+  }
+});
+
 test("ships seven ordered episodes with three explicit calibration levels", async () => {
   const { episodes } = await import(contentModuleUrl);
 
