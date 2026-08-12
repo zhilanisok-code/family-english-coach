@@ -15,6 +15,11 @@ const packOnly = process.env.PACK_ONLY === "1";
 const selectedEpisodes = process.env.ONLY_EPISODE
   ? episodes.filter((episode) => episode.id === process.env.ONLY_EPISODE)
   : episodes;
+const weekdays = "一二三四五六日";
+
+function transferName(episode) {
+  return `${String(episode.order).padStart(2, "0")}-周${weekdays[episode.order - 1]}-${episode.title}.mp3`;
+}
 
 if (selectedEpisodes.length === 0) {
   throw new Error(`Unknown ONLY_EPISODE: ${process.env.ONLY_EPISODE}`);
@@ -136,8 +141,8 @@ try {
       "请在倾听者中建立固定文件夹“今晚英语笑谜”，按周一到周日顺序传入以下 7 个 MP3。",
       "网页不会自动播放；孩子在设备上自己点开当天一集。网页播完会停止，K9 Pro 是否自动跳到下一集请先实机确认。",
       "",
-      ...results.map(({ episode, basename, durationSeconds, bytes }) =>
-        `周${"一二三四五六日"[episode.order - 1]}｜${episode.title}｜${basename}｜${formatDuration(durationSeconds)}｜${(bytes / 1024 / 1024).toFixed(2)} MB`,
+      ...results.map(({ episode, durationSeconds, bytes }) =>
+        `周${weekdays[episode.order - 1]}｜${episode.title}｜${transferName(episode)}｜${formatDuration(durationSeconds)}｜${(bytes / 1024 / 1024).toFixed(2)} MB`,
       ),
       "",
       "实机试运行前，请确认 K9 Pro 的排序、播放结束行为，以及自传 MP3 是否进入家长端播放记录。",
@@ -149,11 +154,9 @@ try {
     await writeFile(readmePath, readme, "utf8");
     const packEntries = [];
     for (const { episode, basename } of [...results].sort((left, right) => left.episode.order - right.episode.order)) {
-      const weekday = `周${"一二三四五六日"[episode.order - 1]}`;
-      const transferName = `${String(episode.order).padStart(2, "0")}-${weekday}-${episode.title}.mp3`;
       packEntries.push({
         sourcePath: resolve(outputDirectory, basename),
-        archiveName: `今晚英语笑谜/${transferName}`,
+        archiveName: `今晚英语笑谜/${transferName(episode)}`,
       });
     }
     packEntries.push({ sourcePath: readmePath, archiveName: "今晚英语笑谜/使用说明.txt" });

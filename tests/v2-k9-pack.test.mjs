@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 import { episodes } from "../v2/content/week-01.mjs";
@@ -37,4 +39,10 @@ test("K9 pack marks Chinese filenames as UTF-8 and keeps the seven MP3 entries o
 
   assert.ok(entries.every(({ flags }) => flags & 0x0800), "every ZIP entry must set the UTF-8 filename flag");
   assert.deepEqual(mp3Names, expectedMp3Names);
+
+  const readme = spawnSync("/usr/bin/unzip", ["-p", fileURLToPath(packUrl), "今晚英语笑谜/使用说明.txt"], { encoding: "utf8" });
+  assert.equal(readme.status, 0, readme.stderr);
+  for (const name of expectedMp3Names) {
+    assert.match(readme.stdout, new RegExp(`｜${name.slice("今晚英语笑谜/".length).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}｜`));
+  }
 });

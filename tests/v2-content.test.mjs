@@ -1,10 +1,19 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const contentModuleUrl = new URL("../v2/content/week-01.mjs", import.meta.url);
-const verifyAudioScriptUrl = new URL("../v2/scripts/verify-audio.mjs", import.meta.url);
 const minimumEnglishWords = [1210, 1145, 1210, 1155, 1215, 1180, 1210];
+
+function listenerDetectiveSentenceLengths(episode) {
+  const text = episode.segments.find((segment) => segment.text.startsWith("Listener detective moment."))?.text;
+  assert.ok(text, `${episode.id} needs a listener detective segment`);
+  return text
+    .split(/(?<=[.!?])\s+/)
+    .map((sentence) => sentence.match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g)?.length ?? 0)
+    .filter(Boolean);
+}
 
 test("ships seven ordered episodes with three explicit calibration levels", async () => {
   const { episodes } = await import(contentModuleUrl);
@@ -27,14 +36,31 @@ test("uses the approved natural female voice without episode-wide slowdown", asy
   }
 });
 
-test("keeps calibration validation independent of English word density", async () => {
+test("keeps calibration validation independent of non-increasing English word density", async () => {
   const { episodes } = await import(contentModuleUrl);
-  const calibrationRates = episodes.slice(0, 3).map((episode) =>
-    [...new Set(episode.segments.filter((segment) => segment.lang === "en").map((segment) => segment.rate))],
-  );
+  const result = execFileSync(process.execPath, ["v2/scripts/verify-audio.mjs"], {
+    cwd: new URL("..", import.meta.url),
+    encoding: "utf8",
+    env: { ...process.env, FFMPEG_PATH: process.env.FFMPEG_PATH ?? "/tmp/family-v2-tools/node_modules/ffmpeg-static/ffmpeg" },
+  });
+  const densityLine = result.match(/calibration density \(diagnostic\)\t(.+)/)?.[1];
+  assert.ok(densityLine, "verify-audio must print diagnostic calibration density");
+  const densities = [...densityLine.matchAll(/(\d+(?:\.\d+)?) English words\/min/g)].map((match) => Number(match[1]));
 
-  assert.deepEqual(calibrationRates, [[120], [120], [120]]);
-  assert.doesNotMatch(await readFile(verifyAudioScriptUrl, "utf8"), /Calibration audio density must increase/);
+  assert.deepEqual(episodes.slice(0, 3).map((episode) => [...new Set(episode.segments.filter((segment) => segment.lang === "en").map((segment) => segment.rate))]), [[120], [120], [120]]);
+  assert.equal(densities.length, 3);
+  assert.equal(densities[0] < densities[1] && densities[1] < densities[2], false);
+});
+
+test("makes listener detective language progressively more complex across calibration episodes", async () => {
+  const { episodes } = await import(contentModuleUrl);
+  const metrics = episodes.slice(0, 3).map((episode) => {
+    const lengths = listenerDetectiveSentenceLengths(episode);
+    return { average: lengths.reduce((sum, length) => sum + length, 0) / lengths.length, longest: Math.max(...lengths) };
+  });
+
+  assert.ok(metrics[0].average < metrics[1].average && metrics[1].average < metrics[2].average, JSON.stringify(metrics));
+  assert.ok(metrics[0].longest < metrics[1].longest && metrics[1].longest < metrics[2].longest, JSON.stringify(metrics));
 });
 
 test("keeps every episode original, bilingual, and mapped to a deterministic MP3", async () => {
